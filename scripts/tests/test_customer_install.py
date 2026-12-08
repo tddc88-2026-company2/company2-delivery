@@ -14,6 +14,7 @@ import sys
 import tempfile
 import unittest
 from unittest.mock import Mock, patch
+from uuid import uuid4
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import course_influx_reader as reader  # noqa: E402
@@ -1279,6 +1280,104 @@ class DeploymentTests(OfflineTest):
         self.assertEqual(code, 1, output)
         self.assertIn("public CA certificates only", output)
         self.assertEqual(self.mutations(), [])
+
+    def test_each_camera_keeps_its_identity_and_the_ca_without_snapshots(self):
+        ids = (
+            "00000000-0000-0000-0000-0000000000a1",
+            "00000000-0000-0000-0000-0000000000a2",
+        )
+        self.config["cameras"] = [
+            {
+                "name": name,
+                "camera_id": camera_id,
+                "host": host,
+                "username": "operator",
+                "password": "fixture-only",
+                "verify_tls": True,
+                "channel_id": 1,
+                "topic": "com.axis.scene.frame.v1",
+            }
+            for name, camera_id, host in (
+                ("Entrance", ids[0], "192.168.0.90"),
+                ("Lobby", ids[1], "lobby.example.test"),
+            )
+        ]
+        self.config.update(
+            camera_snapshots=False, camera_ca_file=str(self.cert)
+        )
+        code, output = self.cli("deploy")
+        self.assertEqual(code, 0, output)
+        self.assertIn("Entrance, Lobby", output)
+        items = {
+            (item["kind"], item["metadata"]["name"]): item
+            for item in self.items
+        }
+        secret = items["Secret", "camera-credentials"]["data"]["CAMERAS_JSON"]
+        sent = json.loads(base64.b64decode(secret))
+        self.assertEqual([camera["camera_id"] for camera in sent], list(ids))
+
+        def env(name):
+            container = items["Deployment", name]["spec"]["template"]["spec"][
+                "containers"
+            ][0]
+            return {
+                item["name"]: item.get("value") for item in container["env"]
+            }
+
+        self.assertEqual(env("video-service")["CAMERAS"].split(","), list(ids))
+        self.assertEqual(
+            json.loads(env("part3")["DASHBOARD_CAMERAS_JSON"]),
+            [
+                {"id": ids[0], "name": "Entrance", "camera_id": ids[0]},
+                {"id": ids[1], "name": "Lobby", "camera_id": ids[1]},
+            ],
+        )
+        # 24 hours of raw video per camera that sends video, no more.
+        storage = items["Deployment", "video-service"]["spec"]["template"][
+            "spec"
+        ]["containers"][0]["resources"]["requests"]["ephemeral-storage"]
+        self.assertEqual(storage, "98Gi")
+        self.assertEqual(env("part3")["CAMERA_SNAPSHOTS_ENABLED"], "false")
+        # Metadata needs the CA too, so it is mounted without snapshots.
+        self.assertEqual(
+            items["ConfigMap", "camera-snapshot-ca"]["data"]["ca.pem"],
+            self.cert.read_text(),
+        )
+        self.assertEqual(
+            env("ingestion")["CAMERA_CA_CERT"], "/run/camera-ca/ca.pem"
+        )
+        self.assertNotIn(("Service", "ingestion"), items)
+
+    def test_several_cameras_need_distinct_ids_and_valid_hosts(self):
+        camera = {
+            "host": "192.168.0.90",
+            "username": "operator",
+            "password": "fixture-only",
+            "verify_tls": True,
+            "channel_id": 1,
+            "topic": "com.axis.scene.frame.v1",
+        }
+        shared = {"camera_id": self.config["camera_id"]}
+        for cameras, message in (
+            ([camera, {**camera, "name": "Two"}], "its own camera_id"),
+            (
+                [{**camera, **shared}, {**camera, **shared, "name": "Two"}],
+                "distinct",
+            ),
+            ([{**camera, "host": "https://camera/"}], "IP address or DNS"),
+            ([{**camera, "rtsp_url": "http://camera/"}], "rtsp://"),
+            (
+                [
+                    {**camera, **shared, "name": "Gate"},
+                    {**camera, "name": "Gate", "camera_id": str(uuid4())},
+                ],
+                "names must be distinct",
+            ),
+        ):
+            with self.subTest(message=message):
+                self.config["cameras"] = cameras
+                with self.assertRaisesRegex(RuntimeError, message):
+                    install.validate(self.config)
 
     def test_subprocess_timeout_exits_nonzero_without_reset(self):
         with patch(

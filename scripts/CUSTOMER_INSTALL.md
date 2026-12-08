@@ -5,7 +5,8 @@ Install Python 3.11+ before running setup. Setup can install missing tools
 for your chosen destination. To build images during setup, prepare a running
 Docker engine with Buildx first.
 Published images are the default. They are public, so setup needs no registry
-credential.
+credential. Setup asks whether to connect [live cameras](#live-cameras); press
+Enter to install without them.
 For automated installs, see [noninteractive setup](#noninteractive-setup).
 If a setup step fails, see [retry setup](#retry-setup).
 
@@ -117,7 +118,7 @@ and run the guest's replay command with `status` in place of `replay`.
 
 This command reports workload readiness and prints the dashboard URL. On a
 fresh database the dashboard may be empty. To check that data reaches it, run
-the [camera-free demo](#camera-free-demo) or [connect a camera](#optional-live-camera).
+the [camera-free demo](#camera-free-demo) or [connect a camera](#live-cameras).
 
 Closing the browser leaves the application running.
 
@@ -241,7 +242,9 @@ imports it in the guest. Kubernetes still pulls database images from upstream.
 Add `--non-interactive` and supply the destination-specific answers.
 Dedicated-host setup requires your `--host`, `--certificate-file` and
 `--key-file`. Managed VM setup needs no endpoint options. Use the options above
-for local bundles and private registries. Noninteractive apt installs and local K3s
+for local bundles and private registries. Add
+[`--cameras FILE`](#noninteractive-cameras) to connect live cameras; without
+it, setup installs without them. Noninteractive apt installs and local K3s
 operations require sudo authorization before you invoke setup.
 Run `python3 scripts/customer_install.py --help` for options.
 
@@ -306,8 +309,9 @@ certificate.
 ### Retry setup
 
 Correct the reported problem and rerun setup from the same extracted folder
-with the same options. Keep the saved configuration, TLS files, bundle, and VM
-directory. Setup resumes using the saved settings and Kubernetes identity.
+with the same options. Keep the saved configuration, TLS files, bundle, VM
+directory, saved camera list and `camera-certs/`. Setup resumes using the saved
+settings and Kubernetes identity, and reuses the saved cameras and their IDs.
 After renewing a host certificate with `configure-endpoint`, omit the old
 certificate and key flags when retrying to use the saved paths.
 For Kubernetes API timeouts, check cluster access before retrying. On the
@@ -355,7 +359,7 @@ Customer installs default to 24 hours of video retention. Add
 | Profile | Raw video limit | Clip cache limit | Ephemeral storage request / limit |
 | --- | --- | --- | --- |
 | `24h` (customer default) | 48 GiB per camera | 2 GiB | 50 / 51 GiB for one camera |
-| `20m` | 2 GiB | 1 GiB | 3 / 4 GiB |
+| `20m` | 2 GiB per camera | 1 GiB | 3 / 4 GiB for one camera |
 
 The 24-hour budget assumes approximately 4 Mbit/s per camera. Check that the
 host or VM disk and any namespace quota can accommodate the selected profile.
@@ -425,48 +429,161 @@ the VM files are kept so you can retry. Remove any browser-specific certificate
 exception in that browser. If you used a custom `--config` path during setup,
 pass the same path to `delete`. Then rerun setup to create a fresh VM.
 
-## Optional live camera
+## Live cameras
 
-Provide one reachable network camera supporting the VAPIX WebSocket scene metadata
-API and RTSP video. Enable scene metadata and the stream on the chosen channel.
-Record the camera model, firmware and settings for troubleshooting. The host or
-VM must reach the camera over HTTPS/WebSocket (normally port 443) and RTSP
-(normally port 554). Enable certificate verification for the metadata connection.
+Setup can connect live cameras during installation. Each camera must be a
+reachable network camera supporting the VAPIX WebSocket scene metadata API and
+RTSP video, with scene metadata and the stream enabled on the chosen channel.
+The host or VM must reach each camera over HTTPS/WebSocket (port 443) and RTSP
+(port 554). Record the camera model, firmware and settings for troubleshooting.
 
-Replace the configuration's empty `cameras` array with:
+### Interactive camera setup
+
+Before **Proceed**, setup asks:
+
+```text
+Configure a live camera now? [y/N]
+```
+
+Press Enter to skip; the installation then runs without live ingestion. Answer
+`y` to enter a camera name, host or IP address, username, password (hidden)
+and channel (default 1). Optionally enter an RTSP URL override; otherwise
+ingestion uses the camera's default H.264 stream. Setup uses the
+`com.axis.scene.frame.v1` metadata topic and always verifies the camera's
+HTTPS certificate. Then choose how to trust that certificate:
+
+1. **Create a certificate for it**, recommended for new cameras.
+2. **I have our organization's CA file**: enter the issuing CA PEM path.
+3. **It already has a publicly trusted certificate.**
+
+Setup asks `Add another camera? [y/N]` after each camera. Each camera gets
+its own stable camera ID, used for its metadata, live video, snapshots and
+anomaly clips, and appears separately in **Cameras**.
+
+Each camera needs its own [video storage](#video-retention): 48 GiB for 24
+hours, or 2 GiB for 20 minutes. The managed VM's disk holds 24 hours for one camera, so for
+more cameras on the VM, add `--video-retention 20m` to setup. Setup refuses
+more cameras than the VM can store before it changes anything.
+
+### Camera certificates
+
+For cameras where you chose **Create a certificate**, setup creates one
+certificate authority (CA) for the installation and signs a certificate for
+each camera's exact host or IP address. The files are written next to your
+configuration in `camera-certs/`:
+
+- `camera-certs/ca.crt` and `camera-certs/ca.key`: the installation's camera
+  CA. The private key never leaves this machine. Keep it private and back it
+  up with the configuration; setup reuses it on later runs.
+- `camera-certs/<camera name>/camera.crt` and `camera.key`: the camera's
+  certificate and private key.
+
+Setup then prints one upload step per camera. In the camera's web page, open
+the menu and go to **System → Security → Certificates**. Choose **Add
+certificate**, then **Upload a client-server certificate with a separate
+private key**, and select `camera.crt` and `camera.key`. Then select the new
+certificate for HTTPS. Press Enter to recheck, or `s` to skip and finish later.
+
+Setup checks each camera's HTTPS certificate from this machine and prints one
+of these results. A failed check is a warning and setup continues.
+
+| Result | Meaning |
+|---|---|
+| `verified` | The certificate is trusted and matches the camera's address. |
+| `certificate not installed yet` | The created certificate is not yet active on the camera. |
+| `certificate not trusted` | No configured CA, or the system trust store, signed it. |
+| `address mismatch` | The certificate does not cover the host or IP you entered. |
+| `unreachable` | This machine cannot reach the camera on port 443. |
+
+Created camera certificates are valid for two years and the CA for five.
+Rerun setup before a camera certificate expires: it signs a new one when fewer
+than 30 days remain. A certificate covers only the address you entered, so
+give each camera a fixed IP address or a DNS name.
+
+All CA files are joined into one bundle, `<config>.camera-ca.pem`, which
+ingestion uses for every camera connection. A camera that uses a publicly
+trusted certificate fails verification if other cameras need a CA bundle;
+then add its issuing CA to an organization CA file as well.
+
+### Noninteractive cameras
+
+Pass `--cameras FILE` with a JSON array of cameras. The file holds camera
+passwords, so setup requires that only your user can read it
+(`chmod 600 FILE`). Setup never prints camera passwords.
 
 ```json
 [
   {
+    "name": "Entrance",
     "host": "192.168.0.90",
-    "username": "customer-camera-user",
-    "password": "customer-camera-password",
-    "verify_tls": true,
-    "channel_id": 1,
-    "topic": "com.axis.scene.frame.v1"
+    "username": "camera-user",
+    "password": "camera-password",
+    "certificate": "create"
+  },
+  {
+    "name": "Loading dock",
+    "host": "192.168.0.91",
+    "username": "camera-user",
+    "password": "camera-password",
+    "channel_id": 2,
+    "rtsp_url": "rtsp://192.168.0.91/axis-media/media.amp?camera=2",
+    "certificate": "/path/to/organization-ca.pem"
   }
 ]
 ```
 
-Set `camera_id` to the installation's stable camera UUID, then rerun `deploy`.
-Camera credentials are stored in a separate Kubernetes Secret. Deployment of
-the ingestion pod does not establish that the camera is reachable or emits
-metadata. Check incoming observations in the dashboard and play an anomaly clip
-while its video is still in the rolling buffer. Video expires as the buffer
-rolls over or when the video service restarts.
+`certificate` is `create`, `public` (the default), or a CA PEM path.
+`channel_id` defaults to 1. An `rtsp_url` override is used as is, so include
+the camera login in it if the camera requires RTSP authentication. Pass
+`--cameras` with a file containing `[]` to install without cameras.
 
-A configured camera gets verified HTTPS snapshots by default. For a private
-CA, point `camera_snapshot_ca_file` to the issuing CA PEM on the installer
-host. The installer mounts the CA read-only in ingestion. The certificate
-must cover the configured camera host or IP. Keep `verify_tls` enabled for
-snapshots. Verify the snapshot URL listed by `/api/cameras` and the image in
-**Zones & Lines**.
+```sh
+python3 scripts/customer_install.py setup --target host --non-interactive \
+  --host dashboard.example.org --certificate-file chain.pem --key-file key.pem \
+  --cameras cameras.json
+```
+
+In noninteractive setup, the upload steps for created certificates are printed
+without waiting. Upload them, then rerun the same command to check again.
+
+### Retries and changes
+
+Setup saves the camera list next to the configuration in
+`<config>.cameras.json`, readable only by you. A retry reuses it without asking
+again, so each camera keeps its ID. To change cameras, rerun setup with
+`--cameras FILE`. A camera keeps its ID as long as its name is unchanged.
+
+On the managed VM, setup creates certificates and runs the checks on your
+workstation, then copies the camera list and CA bundle into the VM
+automatically. Deleting the VM also deletes its saved camera list. The
+`camera-certs/` folder is kept so that a new installation can reuse the CA.
+
+Setup reports which cameras it configured and each HTTPS check result.
+A deployed ingestion pod does not prove that a camera delivers metadata or
+video. Check each camera in **Cameras**, check incoming observations in the
+dashboard, and play an anomaly clip while its video is still in the rolling
+buffer. Video expires as the buffer rolls over or when the video service
+restarts.
+
+### Snapshots and network policy
+
+Each configured camera gets verified HTTPS snapshots by default. Verify the
+snapshot URL listed by `/api/cameras` and the image in **Zones & Lines**. Set
+`camera_snapshots` to `false` in the configuration to disable snapshots.
 
 K3s enforces Kubernetes NetworkPolicy. The installer creates a policy allowing snapshot traffic into ingestion only from Part 3
 pods in the same namespace.
 
-Set `camera_snapshots` to `false` to disable snapshots. To disconnect live
-ingestion, restore an empty `cameras` array and rerun `deploy`.
+### Edit cameras in the configuration
+
+Without setup, edit the configuration's `cameras` array and rerun `deploy`.
+Each entry needs `host`, `username`, `password`, `verify_tls`, `channel_id`
+and `topic`, and may set `name`, `camera_id` and `rtsp_url`. With several
+cameras, each needs its own UUID `camera_id`. Set `camera_ca_file` to a CA PEM
+bundle on the installer host if the cameras use a private CA (older
+configurations name it `camera_snapshot_ca_file`). Keep `verify_tls` enabled.
+To disconnect live ingestion, restore an empty `cameras` array and rerun
+`deploy`.
 
 ## Stop, restart and uninstall
 

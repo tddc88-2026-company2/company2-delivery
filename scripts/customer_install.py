@@ -80,6 +80,7 @@ def validate(config):
             "preloaded_images",
             "developer_feed",
             "camera_snapshots",
+            "camera_ca_file",
             "camera_snapshot_ca_file",
             "video_retention",
             "setup_identity",
@@ -285,29 +286,38 @@ def validate(config):
         fail(
             "camera_id must be a UUID and timezone an installed IANA timezone."
         )
-    if not isinstance(config["cameras"], list) or len(config["cameras"]) > 1:
-        fail(
-            "This installation supports zero or one camera; multi-camera"
-            " identity needs separate verification."
-        )
     if type(config.get("camera_snapshots", True)) is not bool:
         fail("camera_snapshots must be a boolean.")
-    ca_file = config.get("camera_snapshot_ca_file", "")
-    if not isinstance(ca_file, str):
-        fail("camera_snapshot_ca_file must be a PEM file path.")
-    for camera in config["cameras"]:
-        keys = {
-            "host",
-            "username",
-            "password",
-            "verify_tls",
-            "channel_id",
-            "topic",
-        }
-        if not isinstance(camera, dict) or set(camera) != keys:
+    for key in ("camera_ca_file", "camera_snapshot_ca_file"):
+        if not isinstance(config.get(key, ""), str):
+            fail(f"{key} must be a PEM file path.")
+    validate_cameras(config["cameras"], config["camera_id"])
+
+
+def validate_cameras(cameras, fallback_id):
+    """Check camera settings; fallback_id is the ID of an older single
+    camera entry without its own camera_id."""
+    if not isinstance(cameras, list):
+        fail("cameras must be a list.")
+    required = {
+        "host",
+        "username",
+        "password",
+        "verify_tls",
+        "channel_id",
+        "topic",
+    }
+    names, ids = set(), set()
+    for index, camera in enumerate(cameras, start=1):
+        if (
+            not isinstance(camera, dict)
+            or not required <= set(camera)
+            or set(camera) - required - {"name", "camera_id", "rtsp_url"}
+        ):
             fail(
                 "Each camera needs host, username, password, verify_tls,"
-                " channel_id and topic."
+                " channel_id and topic, and may set name, camera_id and"
+                " rtsp_url."
             )
         if any(
             not isinstance(camera[key], str) or not camera[key]
@@ -326,6 +336,38 @@ def validate(config):
                 "Camera verify_tls must be boolean and channel_id a "
                 "positive integer."
             )
+        host = camera["host"]
+        try:
+            ipaddress.ip_address(host)
+        except ValueError:
+            if len(host) > 253 or not all(
+                re.fullmatch(
+                    r"[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?", label
+                )
+                for label in host.split(".")
+            ):
+                fail(f"Camera host {host} must be an IP address or DNS name.")
+        name = camera.get("name", f"Camera {index}")
+        if not isinstance(name, str) or not name.strip() or name in names:
+            fail("Camera names must be distinct nonempty strings.")
+        names.add(name)
+        rtsp = camera.get("rtsp_url", "rtsp://")
+        if not isinstance(rtsp, str) or not rtsp.startswith(
+            ("rtsp://", "rtsps://")
+        ):
+            fail(f"{name}: rtsp_url must start with rtsp:// or rtsps://.")
+        camera_id = camera.get("camera_id", fallback_id)
+        if camera_id is None or (
+            len(cameras) > 1 and "camera_id" not in camera
+        ):
+            fail("Give each camera its own camera_id when there are several.")
+        try:
+            camera_id = str(UUID(camera_id))
+        except (ValueError, TypeError, AttributeError):
+            fail(f"{name}: camera_id must be a UUID.")
+        if camera_id in ids:
+            fail("Camera camera_id values must be distinct.")
+        ids.add(camera_id)
 
 
 class Cluster:
@@ -1146,17 +1188,18 @@ def deploy(
     reader_script = (SCRIPT_DIR / "course_influx_reader.py").read_text()
     direct_snapshots = resources.camera_snapshots_enabled(config)
     ca_pem = None
-    if direct_snapshots and config.get("camera_snapshot_ca_file"):
+    # The CA verifies every camera connection, not only snapshots.
+    if config["cameras"] and resources.camera_ca_file(config):
         try:
-            ca_pem = Path(config["camera_snapshot_ca_file"]).read_text()
+            ca_pem = Path(resources.camera_ca_file(config)).read_text()
             if re.search(r"-----BEGIN [^-]*PRIVATE KEY-----", ca_pem):
                 fail(
-                    "camera_snapshot_ca_file must contain public CA "
+                    "The camera CA file must contain public CA "
                     "certificates only."
                 )
             ssl.create_default_context().load_verify_locations(cadata=ca_pem)
         except (OSError, ValueError) as exc:
-            fail(f"Cannot load camera_snapshot_ca_file: {exc}")
+            fail(f"Cannot load the camera CA file: {exc}")
     ip_endpoint = "host" not in ingress["spec"]["rules"][0]
     dedicated_ip = ip_endpoint and getattr(cluster, "bootstrap", False)
     prepared_ingress = config.get("prepared_namespace") or (
@@ -1323,7 +1366,12 @@ def deploy(
                     "CAMERAS_JSON": base64.b64encode(
                         json.dumps(
                             [
-                                {**camera, "camera_id": config["camera_id"]}
+                                {
+                                    **camera,
+                                    "camera_id": camera.get(
+                                        "camera_id", config["camera_id"]
+                                    ),
+                                }
                                 for camera in config["cameras"]
                             ]
                         ).encode()
@@ -1332,15 +1380,15 @@ def deploy(
             ),
             sensitive=True,
         )
-        if direct_snapshots:
-            if ca_pem is not None:
-                cluster.apply(
-                    resources.resource(
-                        "ConfigMap",
-                        resources.CAMERA_CA_CONFIGMAP,
-                        data={"ca.pem": ca_pem},
-                    )
+        if ca_pem is not None:
+            cluster.apply(
+                resources.resource(
+                    "ConfigMap",
+                    resources.CAMERA_CA_CONFIGMAP,
+                    data={"ca.pem": ca_pem},
                 )
+            )
+        if direct_snapshots:
             cluster.apply(
                 resources.snapshot_network_policy(),
                 resources.service("ingestion", resources.SNAPSHOT_PORT),
@@ -1349,8 +1397,12 @@ def deploy(
         # Updating a Secret does not restart existing containers.
         cluster.run("rollout", "restart", "deployment/ingestion")
         cluster.wait("deployment", "ingestion")
+        names = ", ".join(
+            camera.get("name", f"Camera {index}")
+            for index, camera in enumerate(config["cameras"], start=1)
+        )
         print(
-            "Camera pod started; this does not verify camera "
+            f"Camera pod started for {names}; this does not verify camera "
             "connectivity or metadata delivery."
         )
     else:
@@ -2060,11 +2112,15 @@ def configure_endpoint(path, config, updates):
     endpoint.update(updates)
     validate_endpoint_config(config)
     path = path.resolve()
+    replace_private_config(path, config)
+    print(f"Updated HTTPS endpoint settings in {path}.")
+
+
+def replace_private_config(path, config):
     with tempfile.TemporaryDirectory(dir=path.parent) as folder:
         temporary = Path(folder) / path.name
         write_private_config(temporary, config)
         temporary.replace(path)
-    print(f"Updated HTTPS endpoint settings in {path}.")
 
 
 def new_config(video_retention):

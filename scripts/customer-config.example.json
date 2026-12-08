@@ -7,16 +7,16 @@
   },
   "namespace": "analytics-system",
   "release": {
-    "tag": "v1.0.0-rc.287048.883919",
-    "commit": "30b40cc671bc13a483555fb3e1da2c84a1d6d556"
+    "tag": "v1.0.0-rc.287123.884313",
+    "commit": "8d002e2d9233128189e314ebcf649b993e64afcc"
   },
   "images": {
-    "part1": "ghcr.io/tddc88-2026-company2/company2-delivery-part1@sha256:330c9e8913edc518dafb4386a52ef61790be59de0c858fd5af6776a1c8d0bf73",
-    "part2": "ghcr.io/tddc88-2026-company2/company2-delivery-part2@sha256:cdee6568e7b8f7f9fd8e056034efd000588deaac4b4a2aef61b9a2c68656c0bf",
-    "part3": "ghcr.io/tddc88-2026-company2/company2-delivery-part3@sha256:1766d60b50bbf05998ff14cb094740b1836882c724af8c73fcec992ebcb6d52f",
-    "frontend": "ghcr.io/tddc88-2026-company2/company2-delivery-frontend@sha256:09ec86c4ef9a9cd3c06922dfb84d49ef71686113ca6a2bded72aabf13595b63b",
-    "video-service": "ghcr.io/tddc88-2026-company2/company2-delivery-video-service@sha256:8d38c5016d7622efc6b80a46f545f9a78f50048234a0a08f11a5252ef435b57d",
-    "ingestion": "ghcr.io/tddc88-2026-company2/company2-delivery-ingestion@sha256:977b9420776c2bf406107b31034314ddf035b82e90e8e0de3fc4cd5b49dd9388",
+    "part1": "ghcr.io/tddc88-2026-company2/company2-delivery-part1@sha256:fb245dd0bd7c35786c463128c96c48a15584baef8668874feb3f4eaf120916f6",
+    "part2": "ghcr.io/tddc88-2026-company2/company2-delivery-part2@sha256:042b846eaf06aeb3a2c6a0a7d1c85ffdeca70b62e15b84fe0d6e5a01fd040668",
+    "part3": "ghcr.io/tddc88-2026-company2/company2-delivery-part3@sha256:8c484284b08fa7a3d99711f5060482a38e2f3c5fa09f93889fc8b89e88ea6e8b",
+    "frontend": "ghcr.io/tddc88-2026-company2/company2-delivery-frontend@sha256:0e838a5c88dd6dd5b93fa48e7305254af5c27e1c07f2481dd7f731fed487a934",
+    "video-service": "ghcr.io/tddc88-2026-company2/company2-delivery-video-service@sha256:8705586ed9c912ccab24cef1c796064ef9a9b61967d3e3abe0fdc0c123113717",
+    "ingestion": "ghcr.io/tddc88-2026-company2/company2-delivery-ingestion@sha256:1b8dc996fc04b1194a84d23bbc5542965f931539df10f6f4fd52993725dd92be",
     "postgres": "timescale/timescaledb:latest-pg15@sha256:6343bdc87ca132c6b53acb26113a6bad1821d188fa39975a745f32ddd9757634",
     "influxdb": "influxdb:2.7@sha256:b8d940ca9376f85118260f5b6bd236b8a00b1749c3350c5578d4cde8e27f31f2"
   },
@@ -29,7 +29,7 @@
   "camera_id": "00000000-0000-0000-0000-0000000000c1",
   "cameras": [],
   "camera_snapshots": true,
-  "camera_snapshot_ca_file": "",
+  "camera_ca_file": "",
   "credentials": {
     "POSTGRES_PASSWORD": "<generated-by-init>",
     "PART3_DB_PASSWORD": "<generated-by-init>",

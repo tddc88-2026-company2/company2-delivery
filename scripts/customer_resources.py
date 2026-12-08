@@ -43,6 +43,21 @@ CAMERA_CA_PATH = "/run/camera-ca"
 CAMERA_CA_CONFIGMAP = "camera-snapshot-ca"
 
 
+def camera_ids(config):
+    """Each camera's UUID; an older single entry uses camera_id."""
+    return [
+        camera.get("camera_id", config["camera_id"])
+        for camera in config["cameras"]
+    ]
+
+
+def camera_ca_file(config):
+    # camera_snapshot_ca_file: its older, snapshot-only name.
+    return config.get("camera_ca_file") or config.get(
+        "camera_snapshot_ca_file", ""
+    )
+
+
 def camera_snapshots_enabled(config):
     return bool(config["cameras"]) and config.get("camera_snapshots", True)
 
@@ -371,17 +386,25 @@ def processing(config):
     return result
 
 
-def video_service(config):
+def video_storage(config):
+    """Recorded cameras, retention minutes and raw/cache GiB."""
     staging = config.get("developer_feed", False)
+    # Only cameras that send video: each one takes its own retention.
     cameras = (
-        (config["camera_id"], *DEVELOPER_CAMERAS)
-        if staging
-        else (config["camera_id"],)
+        *(camera_ids(config) or [config["camera_id"]]),
+        *(DEVELOPER_CAMERAS if staging else ()),
     )
     profile = config.get("video_retention", "20m" if staging else "24h")
     minutes, raw_gib, cache_gib = VIDEO_RETENTION_PROFILES[profile]
-    if profile == "24h":
+    # video-service has no byte cap of its own: budget raw video per
+    # camera. Staging keeps k8s/video-service.yaml's shared 20m budget.
+    if not staging or profile == "24h":
         raw_gib *= len(cameras)
+    return cameras, minutes, raw_gib, cache_gib
+
+
+def video_service(config):
+    cameras, minutes, raw_gib, cache_gib = video_storage(config)
     result = workload(
         config,
         "video-service",
@@ -445,15 +468,25 @@ def dashboard(config, nginx, *, influx_reader_id=None, ai_revision=None):
         # k8s/part3.yaml: on staging only the developer cameras follow
         # them, through the developer sender.
         variables["CAMERA_OPTICS_ENABLED"] = "true"
-    elif camera_snapshots_enabled(config):
-        camera_id = str(UUID(config["camera_id"]))
-        variables["CAMERA_SNAPSHOTS_ENABLED"] = "true"
-        variables["CAMERA_SNAPSHOT_UPSTREAM"] = (
-            f"http://ingestion:{SNAPSHOT_PORT}"
-        )
+    elif config["cameras"]:
+        # Every camera is listed, so each feed appears on its own.
         variables["DASHBOARD_CAMERAS_JSON"] = json.dumps(
-            [{"id": camera_id, "name": "Camera 1", "camera_id": camera_id}]
+            [
+                {
+                    "id": str(UUID(camera_id)),
+                    "name": camera.get("name", f"Camera {index}"),
+                    "camera_id": str(UUID(camera_id)),
+                }
+                for index, (camera, camera_id) in enumerate(
+                    zip(config["cameras"], camera_ids(config)), start=1
+                )
+            ]
         )
+        if camera_snapshots_enabled(config):
+            variables["CAMERA_SNAPSHOTS_ENABLED"] = "true"
+            variables["CAMERA_SNAPSHOT_UPSTREAM"] = (
+                f"http://ingestion:{SNAPSHOT_PORT}"
+            )
     secrets = [
         secret_env("DATABASE_URL", "PART3_DATABASE_URL"),
         secret_env(INFLUX_READER_TOKEN, secret=INFLUX_READER_SECRET),
@@ -943,24 +976,20 @@ def ingestion(config):
     )
     pod = result["spec"]["template"]["spec"]
     container = pod["containers"][0]
-    if snapshots:
-        if config.get("camera_snapshot_ca_file"):
-            pod["volumes"] = [
-                {
-                    "name": "camera-ca",
-                    "configMap": {"name": CAMERA_CA_CONFIGMAP},
-                }
-            ]
-            container["volumeMounts"] = [
-                {
-                    "name": "camera-ca",
-                    "mountPath": CAMERA_CA_PATH,
-                    "readOnly": True,
-                }
-            ]
-            container["env"].extend(
-                env({"CAMERA_CA_CERT": f"{CAMERA_CA_PATH}/ca.pem"})
-            )
-    else:
+    if camera_ca_file(config):
+        pod["volumes"] = [
+            {"name": "camera-ca", "configMap": {"name": CAMERA_CA_CONFIGMAP}}
+        ]
+        container["volumeMounts"] = [
+            {
+                "name": "camera-ca",
+                "mountPath": CAMERA_CA_PATH,
+                "readOnly": True,
+            }
+        ]
+        container["env"].extend(
+            env({"CAMERA_CA_CERT": f"{CAMERA_CA_PATH}/ca.pem"})
+        )
+    if not snapshots:
         container.pop("ports")
     return result

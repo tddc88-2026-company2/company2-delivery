@@ -325,7 +325,8 @@ class SetupTests(unittest.TestCase):
                     if images == "build":
                         flags.extend(("--image-bundle", bundle))
                         answers.extend(("bundle", bundle))
-                    answers.append("")
+                    # No live camera, then Proceed.
+                    answers.extend(("", ""))
                     first = self.invoke(
                         name + "-interactive", prompt_flags, answers
                     )
@@ -477,6 +478,201 @@ class SetupTests(unittest.TestCase):
             {"auths": {"registry.example.org": {"auth": auth}}},
         )
 
+    def test_non_interactive_cameras_keep_their_ids_on_retry(self):
+        password = "fixture-camera-secret"
+        cameras_file = self.root / "cameras.json"
+        self.write(
+            cameras_file,
+            [
+                {
+                    "name": "Entrance",
+                    "host": "192.168.0.90",
+                    "username": "operator",
+                    "password": password,
+                    "certificate": "create",
+                },
+                {
+                    "name": "Lobby",
+                    "host": "192.168.0.91",
+                    "username": "operator",
+                    "password": password,
+                },
+            ],
+        )
+        cameras_file.chmod(0o600)
+        flags = [
+            "--target",
+            "host",
+            "--skip-demo",
+            "--host",
+            "dashboard.example.org",
+            "--certificate-file",
+            str(self.certificate),
+            "--key-file",
+            str(self.key),
+            "--non-interactive",
+            "--cameras",
+            str(cameras_file),
+        ]
+        statuses = {"Entrance": "verified", "Lobby": "unreachable"}
+        with patch.object(
+            setup.cameras, "prepare", return_value=(None, statuses)
+        ):
+            first = self.invoke("live", flags)
+            config = self.deploy.call_args.args[1]
+            second = self.invoke("live", flags)
+        self.assertEqual(first[0], 0, first[3])
+        self.assertEqual(second[0], 0, second[3])
+        self.assertEqual(
+            config["cameras"], self.deploy.call_args.args[1]["cameras"]
+        )
+        self.assertEqual(
+            [camera["name"] for camera in config["cameras"]],
+            ["Entrance", "Lobby"],
+        )
+        self.assertTrue(
+            all("certificate" not in camera for camera in config["cameras"])
+        )
+        self.assertTrue(config["camera_ca_file"].endswith(".camera-ca.pem"))
+        install.validate(config)
+        self.assertIn("Cameras: Entrance, Lobby", first[2])
+        self.assertIn("Lobby (192.168.0.91): HTTPS unreachable", first[2])
+        self.assertNotIn(password, "".join(first[2:] + second[2:]))
+        saved, _ = setup.cameras.files(self.root / "live.json")
+        self.assertEqual(saved.stat().st_mode & 0o077, 0)
+
+    def test_vm_refuses_more_video_than_its_disk_holds(self):
+        def cameras_file(count):
+            path = self.root / f"cameras-{count}.json"
+            self.write(
+                path,
+                [
+                    {
+                        "name": f"Camera {index}",
+                        "host": f"192.168.0.{90 + index}",
+                        "username": "operator",
+                        "password": "fixture-camera-secret",
+                    }
+                    for index in range(count)
+                ],
+            )
+            path.chmod(0o600)
+            return str(path)
+
+        flags = [
+            "--target",
+            "vm",
+            "--vm-dir",
+            str(self.root / "vm"),
+            "--non-interactive",
+        ]
+        with patch.object(setup.cameras, "prepare", return_value=(None, {})):
+            refused = self.invoke(
+                "two-24h", [*flags, "--cameras", cameras_file(2)]
+            )
+            short = self.invoke(
+                "two-20m",
+                [
+                    *flags,
+                    "--cameras",
+                    cameras_file(2),
+                    "--video-retention",
+                    "20m",
+                ],
+            )
+            single = self.invoke(
+                "one-24h", [*flags, "--cameras", cameras_file(1)]
+            )
+        self.assertEqual(refused[0], 1)
+        self.assertIn("2 cameras need 98 GiB", refused[3])
+        self.assertIn("--video-retention 20m", refused[3])
+        self.assertFalse(
+            setup.cameras.files(self.root / "two-24h.json")[0].exists()
+        )
+        self.assertEqual(short[0], 0, short[3])
+        four = {
+            **install.read_json(
+                install.SCRIPT_DIR / "customer-config.example.json"
+            ),
+            "video_retention": "20m",
+            "cameras": [
+                {"camera_id": f"00000000-0000-0000-0000-00000000000{n}"}
+                for n in range(4)
+            ],
+        }
+        volumes = resources.video_service(four)["spec"]["template"]["spec"][
+            "volumes"
+        ]
+        # 20 minutes at 4 Mbit/s is about 0.6 GB for each camera.
+        self.assertEqual(volumes[0]["emptyDir"]["sizeLimit"], "8Gi")
+        self.assertEqual(single[0], 0, single[3])
+        self.assertEqual(self.vm.call_count, 2)
+
+    def test_vm_setup_transfers_cameras_and_their_ca(self):
+        cafile = self.root / "live.json.camera-ca.pem"
+        cafile.write_text("fixture CA\n")
+        live = setup.cameras.resolve(
+            [
+                {
+                    "name": "Entrance",
+                    "host": "192.168.0.90",
+                    "username": "operator",
+                    "password": "fixture-camera-secret",
+                    "certificate": "create",
+                }
+            ],
+            [],
+        )
+        args = Namespace(
+            vm_dir=self.root / "vm",
+            ssh_port=2222,
+            https_port=8443,
+            images="published",
+            timeout=600,
+            request_timeout=120,
+            video_retention=None,
+            image_bundle=None,
+            non_interactive=True,
+            skip_demo=True,
+            live_cameras=live,
+            camera_ca=cafile,
+        )
+        with (
+            patch.object(setup.vm, "vm_directory"),
+            patch.object(setup.vm, "prepare"),
+            patch.object(setup.vm, "up"),
+            patch.object(
+                setup.vm,
+                "localhost_certificate",
+                return_value=(Path("localhost.crt"), Path("localhost.key")),
+            ),
+            patch.object(setup.vm, "ssh_command", return_value=["ssh"]),
+            patch.object(setup.vm, "run") as run,
+            patch.object(setup.vm, "transfer") as transfer,
+            patch.object(install, "check_dashboard_access"),
+            redirect_stdout(io.StringIO()),
+        ):
+            (self.root / "vm").mkdir()
+            self.real_vm(args, {"files_sha256": {}}, {"target": "vm"}, None)
+        self.assertIn(
+            (cafile, "analytics-inputs/camera-ca.pem"),
+            [call.args[2:4] for call in transfer.call_args_list],
+        )
+        sent = next(
+            call
+            for call in run.call_args_list
+            if "cameras.json" in call.args[0][-1]
+        )
+        self.assertEqual(
+            json.loads(sent.kwargs["input"])[0]["camera_id"],
+            live[0]["camera_id"],
+        )
+        self.assertNotIn("fixture-camera-secret", sent.args[0][-1])
+        self.assertIn(
+            "--cameras ../analytics-inputs/cameras.json",
+            run.call_args_list[-1].args[0][-1],
+        )
+
     def test_internal_staging_vm_prompts_for_registry_credentials(self):
         self.write(
             self.root / "release-inventory.json",
@@ -487,9 +683,9 @@ class SetupTests(unittest.TestCase):
             result = self.invoke(
                 "staging",
                 ["--target", "vm", "--vm-dir", str(self.root / "vm")],
-                ["", "robot", ""],
+                ["", "robot", "", ""],
             )
-        self.assertEqual(result[:2], (0, 3), result[3])
+        self.assertEqual(result[:2], (0, 4), result[3])
         ask.assert_called_once()
         auth = base64.b64encode(f"robot:{token}".encode()).decode()
         self.assertEqual(
@@ -516,7 +712,7 @@ class SetupTests(unittest.TestCase):
         )
         self.deploy.side_effect = RuntimeError("IngressClass missing")
         with patch.object(setup.getpass, "getpass", return_value="token"):
-            result = self.invoke("retry", flags, ["", "robot", ""])
+            result = self.invoke("retry", flags, ["", "robot", "", ""])
         self.assertIn("IngressClass missing", result[3])
         config = self.root / "retry.json"
         _, cached_auth, _ = setup.setup_files(config)
@@ -900,7 +1096,8 @@ class SetupTests(unittest.TestCase):
         calls.attach_mock(self.smoke, "demo")
         for name, flags, answers in (
             ("automation", [*self.host_flags(), "--non-interactive"], ()),
-            ("interactive", self.host_flags(), ("",)),
+            # No live camera, then Proceed.
+            ("interactive", self.host_flags(), ("", "")),
         ):
             with self.subTest(name):
                 calls.reset_mock()
@@ -970,6 +1167,8 @@ class SetupTests(unittest.TestCase):
                             image_bundle=None,
                             non_interactive=True,
                             skip_demo=skip,
+                            live_cameras=None,
+                            camera_ca=None,
                         ),
                         {"files_sha256": {}},
                         {},

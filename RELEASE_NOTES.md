@@ -10,12 +10,13 @@ Independent customer acceptance remains pending; see the verification record.
 
 - Kubernetes deployment using six application images and two persistent databases.
 - HTTPS ingress with configurable frontend login.
-- Synthetic metadata replay and optional single-camera live metadata and RTSP
-  video for anomaly clips.
+- Synthetic metadata replay and optional live metadata and RTSP video from one
+  or more cameras, configured during setup, for anomaly clips.
 - Host and VM setup check the new installation with the synthetic replay,
   compare its anomalies with `demo/expectations.json` and then remove the
   demo data; `--skip-demo` skips the check.
-- Verified HTTPS snapshots enabled by default for the configured camera.
+- Verified HTTPS camera connections and snapshots by default. Setup can create
+  a certificate for each camera from an installation CA.
 - Source, migrations, protocol definitions and build/test instructions.
 
 ## Limits
@@ -31,7 +32,9 @@ Independent customer acceptance remains pending; see the verification record.
 - Customer deployments default to 24 hours of video retention. The installer
   provides a 20-minute profile for staging and test environments. The rolling
   buffer is cleared when the video-service pod is replaced.
-- The installer supports one live camera.
+- Created camera certificates and multi-camera setup have been verified with
+  one lab camera configured under several names on an arm64 managed VM. Several
+  physical cameras have not yet been verified.
 - Arbitrary-version upgrades, migration rollback and automated backup/restore have
   not been accepted. Preserve configuration and back up real data before upgrades.
 - Some upstream build dependencies use version ranges or tags; delivered image

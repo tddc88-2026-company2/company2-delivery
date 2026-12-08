@@ -19,6 +19,7 @@ import time
 import warnings
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
+import customer_cameras as cameras
 import customer_install as install
 import customer_resources as resources
 import customer_vm as vm
@@ -26,6 +27,9 @@ import customer_vm as vm
 PULL_SECRET = "customer-registry-pull"
 # The managed VM deploys inside its guest through this internal route.
 GUEST = "vm-guest"
+# Video the managed VM's 80 GB disk holds next to the OS, images and the
+# two 5 Gi databases; its node offers about 72 GiB.
+VM_VIDEO_GIB = 60
 VM_DIR = Path.home() / ".cache/company2-vm/analytics"
 
 
@@ -60,6 +64,11 @@ def add_options(parser):
     )
     group.add_argument(
         "--https-port", type=int, help="VM loopback HTTPS port (default 8443)"
+    )
+    group.add_argument(
+        "--cameras",
+        type=Path,
+        help="JSON file of live cameras, readable only by you ([] for none)",
     )
 
 
@@ -186,6 +195,7 @@ def delete_vm(directory, config):
                 shutil.rmtree(directory)
         if state.exists():
             auth.unlink(missing_ok=True)
+            cameras.files(config)[0].unlink(missing_ok=True)
             state.unlink()
         if not config.exists() and not auth.exists():
             lock.unlink()
@@ -641,6 +651,25 @@ def vm_setup(args, inventory, identity, auth):
             command.extend(
                 ("--image-bundle", "../analytics-inputs/customer-images.tar")
             )
+        if args.live_cameras is not None:
+            if args.camera_ca:
+                vm.transfer(
+                    remote,
+                    target,
+                    args.camera_ca,
+                    "analytics-inputs/camera-ca.pem",
+                )
+            vm.run(
+                remote
+                + [
+                    target,
+                    "umask 077; cd analytics-inputs && cat > cameras.tmp"
+                    " && mv cameras.tmp cameras.json",
+                ],
+                input=cameras.guest_input(args.live_cameras, args.camera_ca),
+                text=True,
+            )
+            command.extend(("--cameras", "../analytics-inputs/cameras.json"))
         if auth:
             vm.run(
                 remote
@@ -862,8 +891,43 @@ def setup(args, endpoint):
                     "Use the endpoint and settings from the saved config."
                 )
             config = saved_config
+        camera_input, _ = cameras.files(args.config)
+        saved_cameras = (
+            install.read_json(camera_input) if camera_input.is_file() else None
+        )
+        if args.cameras:
+            live = cameras.resolve(
+                cameras.read_input(args.cameras.expanduser().resolve()),
+                saved_cameras or [],
+            )
+        elif saved_cameras is not None:
+            live = cameras.resolve(saved_cameras, saved_cameras)
+        elif saved_config and saved_config["cameras"]:
+            live = None  # Cameras configured by hand stay as they are.
+        elif args.non_interactive:
+            live = []
+        else:
+            live = cameras.resolve(cameras.prompt(), [])
+        if live is not None:
+            config["cameras"] = [cameras.settings(camera) for camera in live]
+            config.pop("camera_snapshot_ca_file", None)
+            config.pop("camera_ca_file", None)
+            if any(camera["certificate"] != "public" for camera in live):
+                config["camera_ca_file"] = str(
+                    args.config.with_name(args.config.name + ".camera-ca.pem")
+                )
         if args.target != "host":
             install.validate(config)
+        if args.target == "vm":
+            _, _, raw_gib, cache_gib = resources.video_storage(config)
+            video_gib = raw_gib + cache_gib
+            if video_gib > VM_VIDEO_GIB:
+                install.fail(
+                    f"{len(config['cameras'])} cameras need {video_gib}"
+                    " GiB of video storage, but the managed VM holds"
+                    f" {VM_VIDEO_GIB} GiB. Use --video-retention 20m, or one"
+                    " camera with 24 hours of video."
+                )
         dashboard = f"https://{install.authority(endpoint['host'])}"
         if args.https_port is not None:
             dashboard += f":{args.https_port}"
@@ -871,7 +935,15 @@ def setup(args, endpoint):
             f"Destination: {args.target}"
             + (f" ({args.context})" if args.context else "")
             + f"\nImages: {args.images}\nPlatform: linux/{architecture}"
-            f"\nDashboard: {dashboard}/",
+            f"\nDashboard: {dashboard}/"
+            + "\nCameras: "
+            + (
+                ", ".join(
+                    camera.get("name", f"Camera {index}")
+                    for index, camera in enumerate(config["cameras"], start=1)
+                )
+                or "none"
+            ),
             flush=True,
         )
         if (
@@ -879,6 +951,15 @@ def setup(args, endpoint):
             and ask(None, "Proceed", "yes", choices=("yes", "no")) == "no"
         ):
             return
+        statuses = {}
+        args.live_cameras, args.camera_ca = live, None
+        if live is not None:
+            install.replace_private_config(camera_input, live)
+            args.camera_ca, statuses = cameras.prepare(
+                live, args.config, interactive=not args.non_interactive
+            )
+            if saved_config and args.target != "vm":
+                install.replace_private_config(args.config, config)
         if args.target == "host":
             if config.get("prepared_namespace"):
                 install.fail(
@@ -934,3 +1015,5 @@ def setup(args, endpoint):
             # under the configured camera_id.
             if args.target == "host" and not args.skip_demo:
                 install.smoke_demo(cluster)
+            if live is not None:
+                cameras.summary(live, statuses)
