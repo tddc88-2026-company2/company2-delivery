@@ -478,11 +478,14 @@ configuration in `camera-certs/`:
 - `camera-certs/<camera name>/camera.crt` and `camera.key`: the camera's
   certificate and private key.
 
-Setup then prints one upload step per camera. In the camera's web page, open
+Setup then prints one upload step per camera, with the camera's web page
+address, such as `https://192.168.0.91/`. In the camera's web page, open
 the menu and go to **System → Security → Certificates**. Choose **Add
 certificate**, then **Upload a client-server certificate with a separate
-private key**, and select `camera.crt` and `camera.key`. Then select the new
-certificate for HTTPS. Press Enter to recheck, or `s` to skip and finish later.
+private key**, select `camera.crt` and `camera.key`, and give the certificate
+a name. Then go to **System → Accounts → Authentication**, under **HTTP and
+HTTPS** click **Certificates**, switch to the certificate with that name, and
+save. Press Enter to recheck, or `s` to skip and finish later.
 
 Setup checks each camera's HTTPS certificate from this machine and prints one
 of these results. A failed check is a warning and setup continues.

@@ -349,12 +349,17 @@ def prepare(cameras, config, *, interactive):
         result = status(host, cafile)
         while camera["certificate"] == "create" and result != VERIFIED:
             target = directory / folder(name)
+            url = f"https://[{host}]/" if ":" in host else f"https://{host}/"
             print(
-                f"{name} ({host}): in the camera's web page, open the menu"
-                " and go to System → Security → Certificates. Choose Add"
-                " certificate, then upload a client-server certificate with"
-                f" a separate private key: {target / 'camera.crt'} and"
-                f" {target / 'camera.key'}. Then select it for HTTPS."
+                f"{name} ({host}): in the camera's web page, {url}, open"
+                " the menu and go to System → Security → Certificates."
+                " Choose Add certificate, then upload a client-server"
+                " certificate with a separate private key:"
+                f" {target / 'camera.crt'} and"
+                f" {target / 'camera.key'}, and give it a name. Then go to"
+                " System → Accounts → Authentication, under HTTP and HTTPS"
+                " click Certificates, switch to the certificate with that"
+                " name, and save."
             )
             if not interactive or ask(
                 "Press Enter when done (or s to skip and finish later)"

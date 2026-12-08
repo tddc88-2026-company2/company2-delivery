@@ -165,6 +165,8 @@ class CameraTests(unittest.TestCase):
             statuses, {"Entrance": "certificate not installed yet"}
         )
         self.assertIn("Security → Certificates", output.getvalue())
+        self.assertIn("Accounts → Authentication", output.getvalue())
+        self.assertIn(f"https://{live[0]['host']}/", output.getvalue())
         self.assertIn(str(self.certs / "entrance"), output.getvalue())
         self.assertNotIn("fixture-camera-password", output.getvalue())
         guest = json.loads(cameras.guest_input(live, cafile))
