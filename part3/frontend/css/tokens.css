@@ -1,0 +1,94 @@
+/* Dashboard design: one set of tokens for every view, with a light
+   and a dark palette. Views use the tokens, never colours of their own,
+   except the camera image overlays and the zone colours from JS. */
+:root {
+  color-scheme: light;
+  --bg: #f1f2ee;
+  --surface: #fff;
+  --surface-2: #ebece7;
+  --surface-3: #e2e4dd;
+  --ink: #1a1c19;
+  --ink-2: #4f544c;
+  --ink-3: #686d64;
+  --line: #dfe1db;
+  --line-strong: #c4c8bf;
+  --accent: #2747d6;
+  --accent-ink: #fff;
+  --accent-soft: #e8ecfc;
+  --high: #b3290f;
+  --high-bg: #fbe7e3;
+  --high-fill: #d4351c;
+  --med: #855000;
+  --med-bg: #fbefd8;
+  --med-fill: #d99a2b;
+  --low: #485d78;
+  --low-bg: #e9edf3;
+  --low-fill: #7b8ea8;
+  --ok: #1b6e3c;
+  --ok-bg: #e2f2e7;
+  --warn: #8f4a00;
+  --warn-bg: #fdecd6;
+  --warn-fill: #e08a1e;
+  --save: #b07c00;
+  --on-fill: #fff;
+  --scrim: rgb(26 28 25 / 35%);
+  --shadow: rgb(26 28 25 / 8%);
+  --code-bg: #1a1c19;
+  --code-ink: #eceee8;
+  --font:
+    "DM Sans", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto,
+    "Helvetica Neue", Arial, sans-serif;
+  --display: "Bricolage Grotesque", var(--font);
+  --mono: "DM Mono", ui-monospace, sfmono-regular, menlo, consolas, monospace;
+  --radius-s: 8px;
+  --radius: 12px;
+  --radius-l: 18px;
+  --radius-xl: 22px;
+  --gutter: 28px;
+  --page-width: 1320px;
+}
+
+/* Dark: chosen in the header, or the computer's theme until a choice is
+   made (js/theme-init.js and js/theme.js always set data-theme on <html>). */
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #121311;
+  --surface: #1b1d1a;
+  --surface-2: #252723;
+  --surface-3: #2e312c;
+  --ink: #eceee8;
+  --ink-2: #b6bcb0;
+  --ink-3: #959b90;
+  --line: #2f322d;
+  --line-strong: #454941;
+  --accent: #8ea2ff;
+  --accent-ink: #121311;
+  --accent-soft: #1f2748;
+  --high: #ff9580;
+  --high-bg: #3c1a13;
+  --high-fill: #ff7a63;
+  --med: #f4bb5c;
+  --med-bg: #3a2b10;
+  --med-fill: #e6a23c;
+  --low: #b3c3da;
+  --low-bg: #1f2734;
+  --low-fill: #8fa3bf;
+  --ok: #6bd89b;
+  --ok-bg: #12301f;
+  --warn: #ffb262;
+  --warn-bg: #3a2610;
+  --warn-fill: #f0962c;
+  --save: #ffcc55;
+  --on-fill: #121311;
+  --scrim: rgb(0 0 0 / 55%);
+  --shadow: rgb(0 0 0 / 40%);
+  --code-bg: #0b0c0a;
+  --code-ink: #dfe3da;
+}
+
+/* ---------- Narrow screens ---------- */
+@media (max-width: 600px) {
+  :root {
+    --gutter: 16px;
+  }
+}

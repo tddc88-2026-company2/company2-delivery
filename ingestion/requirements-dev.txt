@@ -1,0 +1,6 @@
+# Tests and protobuf stub generation; not installed in the image.
+-r requirements.txt
+# The stubs it generates require at least its grpcio release, so it
+# matches grpcio in requirements.lock.
+grpcio-tools==1.86.0
+pytest>=7.0.0

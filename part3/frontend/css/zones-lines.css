@@ -1,0 +1,1079 @@
+/* ---------- Zones & lines ---------- */
+
+.zone-camera-card {
+  min-width: 0;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-l);
+  background: var(--surface);
+}
+
+a.zone-camera-card {
+  display: block;
+  color: inherit;
+  text-decoration: none;
+}
+
+a.zone-camera-card:hover {
+  border-color: var(--line-strong);
+}
+
+.zone-camera-card .zone-camera-preview {
+  margin: 8px 8px 0;
+  overflow: hidden;
+  border-radius: 14px;
+}
+
+.zone-camera-preview {
+  position: relative;
+  display: grid;
+  place-items: center;
+  aspect-ratio: 16 / 9;
+  background: var(--surface-3);
+}
+
+.zone-camera-preview img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.zone-camera-info {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 16px 14px;
+}
+
+.zone-camera-counts {
+  color: var(--accent);
+  font-size: 13px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.zone-camera-description {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.zone-camera-description h3 {
+  margin: 0;
+  font-family: var(--display);
+  font-size: 17px;
+  font-weight: 800;
+}
+
+.zone-camera-description p {
+  margin: 2px 0 0;
+  color: var(--ink-3);
+  font-size: 12.5px;
+}
+
+.zone-camera-grid.has-selected-camera {
+  display: block;
+}
+
+/* One camera: its title on the left and the edit buttons on the right,
+   then the image with the drawing tools. */
+.zone-camera-detail {
+  /* Zone editing colours (T3-14), from the shared tokens. */
+  --zone-accent: var(--accent);
+  --zone-accent-soft: var(--accent-soft);
+  --zone-accent-line: var(--accent);
+  --zone-primary: var(--accent);
+  --zone-border: var(--line);
+  --zone-surface: var(--bg);
+  --zone-chip: var(--surface-2);
+  --zone-ink: var(--ink);
+  --zone-muted: var(--ink-3);
+  --zone-error: var(--high);
+  --zone-error-bg: var(--high-bg);
+  --zone-line: var(--accent);
+  --zone-line-stroke: #ffb75d;
+  --zone-selection-stroke: #ffe066;
+
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-areas:
+    "back back"
+    "title bar"
+    "counts bar"
+    "message message"
+    "work work";
+  align-items: end;
+  column-gap: 16px;
+  width: 100%;
+  overflow-wrap: anywhere;
+}
+
+.zone-camera-detail > .zone-camera-back {
+  grid-area: back;
+  justify-self: start;
+  margin-bottom: 14px;
+}
+
+.zone-camera-detail > h3 {
+  grid-area: title;
+  margin: 0 0 4px;
+  font-family: var(--display);
+  font-weight: 800;
+}
+
+.zone-camera-detail > p {
+  grid-area: counts;
+  margin: 0 0 18px;
+  color: var(--ink-2);
+}
+
+.zone-camera-detail > .zone-edit-bar {
+  grid-area: bar;
+  align-self: end;
+  margin-bottom: 18px;
+}
+
+.zone-camera-detail > .zone-save-message {
+  grid-area: message;
+  margin: 0 0 12px;
+  padding: 10px 14px;
+  border-radius: var(--radius);
+  background: var(--surface-2);
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.zone-camera-detail > .zone-camera-workspace {
+  grid-area: work;
+}
+
+.zone-camera-location {
+  color: var(--ink-3);
+  font-weight: 700;
+  font-size: clamp(20px, 2vw, 25px);
+}
+
+.zone-camera-workspace {
+  width: 100%;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-l);
+  background: var(--surface);
+}
+
+.zone-camera-image-area {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  background: var(--surface-3);
+}
+
+/* This viewport follows the image's rendered bounds, so the saved SVG
+   polygons and HTML labels share the same image coordinates. */
+.zone-camera-detail .zone-camera-frame {
+  display: block;
+  position: relative;
+  width: fit-content;
+  max-width: 100%;
+  margin-inline: auto;
+  aspect-ratio: auto;
+  line-height: 0;
+}
+
+.zone-camera-detail .zone-camera-frame img {
+  position: static;
+  display: block;
+  width: auto;
+  height: auto;
+  max-width: 100%;
+  max-height: 900px;
+  object-fit: contain;
+}
+
+.zone-camera-detail .zone-camera-overlay {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.zone-overlay-polygon {
+  fill: rgb(95 158 255 / 24%);
+  stroke: #5f9eff;
+  stroke-width: 2px;
+  vector-effect: non-scaling-stroke;
+}
+
+.zone-saved-shapes.is-editing :is([data-zone-id], [data-line-id]) {
+  pointer-events: all;
+  cursor: pointer;
+}
+
+.zone-saved-shapes.is-editing [data-line-id] {
+  stroke-width: 8px;
+}
+
+.zone-edit-handle {
+  position: absolute;
+  z-index: 3;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  transform: translate(-50%, -50%);
+  border: 2px solid var(--zone-accent);
+  border-radius: 50%;
+  background: var(--surface);
+  color: var(--zone-ink);
+  cursor: grab;
+  touch-action: none;
+}
+
+.zone-edit-handle:active {
+  cursor: grabbing;
+}
+
+.zone-shape-picker {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 12px 0;
+}
+
+.zone-overlay-line {
+  stroke: var(--zone-line-stroke);
+  stroke-width: 3px;
+  stroke-linecap: round;
+  vector-effect: non-scaling-stroke;
+}
+
+.zone-saved-geometry.is-selectable .zone-overlay-polygon,
+.zone-saved-geometry.is-selectable .zone-overlay-line {
+  pointer-events: visiblePainted;
+  cursor: pointer;
+}
+
+.zone-camera-overlay [aria-current="true"] {
+  stroke: var(--zone-selection-stroke);
+  stroke-width: 5px;
+  stroke-dasharray: 8 4;
+  filter: drop-shadow(0 0 2px #111);
+}
+
+/* Labels sit on the camera image, which is dark or light whatever the
+   theme, so they bring their own dark background. */
+.zone-camera-frame .zone-shape-label {
+  position: absolute;
+  max-width: 90%;
+  overflow: hidden;
+  padding: 3px 8px;
+  border-radius: 999px;
+  background: rgb(0 0 0 / 65%);
+  color: #fff;
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.2;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+}
+
+/* Use the camera cards' 16:9 fallback ratio. Constrain width as well as
+   height so unavailable media remains a camera panel on wide screens. */
+.zone-camera-detail .zone-camera-frame:has(> .camera-placeholder) {
+  width: 100%;
+  max-width: 100%;
+}
+
+.zone-camera-frame
+  > .camera-placeholder
+  ~ :is(
+    .zone-camera-overlay,
+    .zone-shape-label,
+    .zone-saved-shapes,
+    .zone-edit-handles
+  ) {
+  display: none;
+}
+
+.zone-camera-frame .camera-placeholder {
+  aspect-ratio: 16 / 9;
+  padding: 24px;
+  line-height: 1.45;
+}
+
+.zone-camera-detail .zone-camera-snapshot-note {
+  margin: 0;
+  padding: 12px;
+  color: var(--ink-2);
+}
+
+/* Show saved zones and lines even before drawing starts. Hide this
+   section only when there are no saved items, drafts, drawing controls or errors. */
+.zone-camera-labels:not(
+  :has(
+    .zone-saved-list li,
+    .zone-draft-list li,
+    .zone-draw-panel:not([hidden]),
+    .zone-edit-selection:not([hidden]),
+    [role="alert"]
+  )
+) {
+  display: none;
+}
+
+.zone-camera-labels {
+  padding: 14px 20px;
+  border-top: 1px solid var(--line);
+  color: var(--ink-2);
+}
+
+.zone-camera-labels h4 {
+  margin: 0;
+  font-family: var(--display);
+  font-size: 14px;
+  font-weight: 800;
+  color: var(--ink);
+}
+
+.zone-camera-detail button.control[aria-pressed="true"] {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+.zone-camera-detail button.zone-primary {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--accent-ink);
+}
+
+.zone-camera-detail button.zone-primary:not([disabled]):hover {
+  border-color: var(--accent);
+  background: var(--accent);
+  filter: brightness(1.08);
+}
+
+/* "Edit zones & lines" looks like the camera's "Zones & lines →" that
+   leads here; Save changes stays the filled button. */
+.zone-camera-detail button.zone-primary[data-zone-action="edit"] {
+  border-color: var(--line-strong);
+  background: var(--surface);
+  color: var(--ink);
+}
+
+.zone-camera-detail button.zone-primary[data-zone-action="edit"]:hover {
+  border-color: var(--ink-3);
+  background: var(--surface-2);
+  filter: none;
+}
+
+/* Edit, or what has changed with Discard and Save changes. */
+.zone-edit-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.zone-camera-detail .zone-edit-note,
+.zone-edit-status {
+  margin: 0;
+  color: var(--ink-3);
+  font-size: 13px;
+}
+
+.zone-edit-status {
+  margin-right: 4px;
+  font-weight: 600;
+}
+
+.zone-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 14px;
+  border-bottom: 1px solid var(--line);
+  background: var(--surface);
+}
+
+.zone-edit-tools {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.zone-camera-detail .zone-toolbar .zone-edit-note {
+  margin-left: auto;
+  font-size: 12.5px;
+}
+
+.zone-camera-detail .zone-toolbar .zone-edit-problem {
+  color: var(--high);
+  font-weight: 700;
+}
+
+.zone-caption {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 10px 18px;
+  border-top: 1px solid var(--line);
+  background: var(--bg);
+  color: var(--ink-2);
+  font-family: var(--mono);
+  font-size: 12px;
+}
+
+/* The layer over the snapshot covers the image exactly, so a position on
+   it is a position on the image. */
+.zone-overlay {
+  position: absolute;
+  inset: 0;
+  line-height: 1.2;
+}
+
+/* A line's direction: an arrowhead at its end, and side A to the
+   left and side B to the right of start → end, 30px after the start, or a
+   quarter of the way on a short line. The layer has the image's size, so
+   atan2 and hypot over 100cqw and 100cqh give the line's angle and length
+   on screen, also when the image is stretched. The sides stay upright. */
+.line-directions {
+  position: absolute;
+  inset: 0;
+  container-type: size;
+  pointer-events: none;
+}
+
+.line-arrow,
+.line-sides {
+  --angle: atan2(calc(var(--dy) * 100cqh), calc(var(--dx) * 100cqw));
+
+  position: absolute;
+  transform-origin: 0 0;
+}
+
+/* The tip is at the end point. */
+.line-arrow {
+  width: 0;
+  height: 0;
+  border-block: 7px solid transparent;
+  border-left: 14px solid var(--zone-line-stroke);
+  transform: rotate(var(--angle)) translate(-100%, -50%);
+}
+
+.line-sides {
+  --along: min(
+    30px,
+    hypot(calc(var(--dx) * 100cqw), calc(var(--dy) * 100cqh)) / 4
+  );
+
+  transform: rotate(var(--angle));
+}
+
+.line-side {
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: grid;
+  place-items: center;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: var(--zone-line-stroke);
+  color: #1a1a1a;
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1;
+  transform: translate(var(--along), -16px) rotate(calc(-1 * var(--angle)))
+    translate(-50%, -50%);
+  transform-origin: 0 0;
+}
+
+.line-side-b {
+  transform: translate(var(--along), 16px) rotate(calc(-1 * var(--angle)))
+    translate(-50%, -50%);
+}
+
+.zone-overlay:not(.is-drawing) {
+  pointer-events: none;
+}
+
+.zone-overlay[hidden] {
+  display: none;
+}
+
+.zone-overlay.is-drawing {
+  cursor: crosshair;
+}
+
+.zone-overlay-shapes {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+}
+
+.zone-overlay-shapes polygon,
+.zone-overlay-shapes polyline {
+  vector-effect: non-scaling-stroke;
+  stroke-width: 2;
+  stroke-linejoin: round;
+}
+
+.zone-shape {
+  fill-opacity: 0.24;
+}
+
+.zone-draft {
+  fill: none;
+  stroke-dasharray: 7 5;
+}
+
+/* A white corner with the zone's colour as its ring and its number
+   beside it, on the camera image. */
+.zone-handle {
+  position: absolute;
+  width: 18px;
+  height: 18px;
+  padding: 0;
+  border: 3px solid;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 1px 3px rgb(0 0 0 / 30%);
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+}
+
+.zone-handle > span {
+  position: absolute;
+  bottom: calc(100% - 4px);
+  left: calc(100% + 2px);
+  color: #fff;
+  font-size: 13px;
+  font-weight: 700;
+  text-shadow:
+    0 0 3px #182431,
+    0 0 2px #182431;
+}
+
+/* Corner 1 closes the polygon once there are three corners. */
+.zone-handle-close {
+  width: 24px;
+  height: 24px;
+  pointer-events: auto;
+  cursor: pointer;
+}
+
+.zone-handle-close:hover {
+  box-shadow: 0 0 0 4px rgb(255 255 255 / 45%);
+}
+
+/* The zone list, with the drawing controls beside it while drawing. */
+.zone-camera-labels:has(> .zone-draw-panel:not([hidden])) {
+  display: grid;
+  grid-template-columns: minmax(0, 220px) minmax(0, 1fr);
+  column-gap: 22px;
+  align-items: start;
+}
+
+.zone-camera-labels:has(> .zone-draw-panel:not([hidden])) > h4 {
+  grid-column: 1 / -1;
+}
+
+.zone-saved-list {
+  margin: 8px 0;
+  padding: 0;
+  list-style: none;
+}
+
+.zone-saved-list li + li {
+  margin-top: 4px;
+}
+
+.zone-saved-item {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+.zone-saved-item > button:first-child {
+  min-width: 0;
+  flex: 1;
+  overflow-wrap: anywhere;
+  text-align: left;
+}
+
+.zone-saved-item .zone-remove-item {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  min-height: 36px;
+  padding: 6px;
+  color: var(--ink-2);
+}
+
+.zone-saved-item .zone-remove-item:hover {
+  color: var(--ink);
+  border-color: var(--accent);
+}
+
+.zone-saved-item .zone-remove-item:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.zone-saved-list button[aria-pressed="true"] {
+  outline: 2px solid currentColor;
+  outline-offset: -2px;
+}
+
+.zone-draft-list {
+  margin: 8px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.zone-draft-list li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 7px;
+  padding: 8px 10px;
+  border-radius: var(--radius-s);
+  font-size: 13px;
+}
+
+.zone-dot {
+  flex: none;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+}
+
+/* The name of an unsaved zone or line, editable in place. */
+.zone-draft-name {
+  flex: 1 1 8em;
+  min-width: 0;
+  margin-left: -6px;
+  padding: 2px 6px;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+}
+
+.zone-draft-name:hover {
+  border-color: var(--line);
+}
+
+.zone-draft-name:focus {
+  border-color: var(--accent);
+  background: var(--surface);
+  outline: none;
+}
+
+.zone-unsaved-tag {
+  padding: 1px 7px;
+  border-radius: 7px;
+  background: var(--med-bg);
+  color: var(--med);
+  font-size: 11px;
+  font-weight: 700;
+}
+
+/* A saved zone or line that needs a check after a zoom. */
+.zone-check-mark {
+  margin-left: 6px;
+  padding: 1px 7px;
+  border-radius: 7px;
+  background: var(--warn-bg);
+  color: var(--warn);
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.zone-draft-detail {
+  color: var(--ink-3);
+  font-size: 12px;
+}
+
+/* A zone suggested by AI (T3-12): dashed on the image until it is saved,
+   marked in the list with its numbered corners. */
+.zone-shape.is-suggested {
+  stroke-dasharray: 7 5;
+}
+
+.zone-suggested-tag {
+  padding: 1px 7px;
+  border-radius: 7px;
+  background: var(--zone-accent-soft);
+  color: var(--zone-accent);
+  font-size: 11px;
+}
+
+.zone-draft-remove {
+  margin-left: auto;
+  padding: 2px 9px;
+  font-size: 12px;
+}
+
+/* Edit points and Remove of an unsaved zone or line, at the end
+   of its row. */
+.zone-draft-select {
+  margin-left: auto;
+  padding: 2px 9px;
+  font-size: 12px;
+}
+
+.zone-draft-select + .zone-draft-remove {
+  margin-left: 0;
+}
+
+.zone-draft-select[aria-pressed="true"] {
+  border-color: var(--zone-accent);
+  background: var(--zone-accent-soft);
+  color: var(--zone-accent);
+}
+
+.zone-draft-list li.is-selected {
+  background: var(--zone-accent-soft);
+}
+
+/* Outside drawing, an unsaved zone or line on the image can be clicked to
+   select it, and the selected one is marked as a selected saved one. */
+.zone-overlay.is-selectable :is([data-draft-zone], [data-draft-line]) {
+  pointer-events: visiblePainted;
+  cursor: pointer;
+}
+
+.zone-overlay.is-selectable [data-draft-line] {
+  stroke-width: 8px;
+}
+
+.zone-overlay-shapes [aria-current="true"] {
+  stroke: var(--zone-selection-stroke);
+  stroke-width: 5px;
+  stroke-dasharray: 8 4;
+  filter: drop-shadow(0 0 2px #111);
+}
+
+/* The coordinates of the selected zone's or line's points, by their
+   handles. On the image, so with their own dark background. */
+.zone-point-coordinate {
+  position: absolute;
+  z-index: 2;
+  padding: 2px 6px;
+  border-radius: 6px;
+  background: rgb(0 0 0 / 70%);
+  color: #fff;
+  font-family: var(--mono);
+  font-size: 11px;
+  line-height: 1.3;
+  white-space: nowrap;
+  transform: translate(18px, 8px);
+}
+
+/* A click on the coordinates types new ones. */
+button.zone-point-coordinate {
+  border: 1px solid transparent;
+  cursor: text;
+}
+
+button.zone-point-coordinate:hover:not(:disabled),
+button.zone-point-coordinate:focus-visible {
+  border-color: var(--zone-accent);
+  outline: none;
+}
+
+.zone-coordinate-fields {
+  z-index: 4;
+  border: 1px solid var(--zone-accent);
+}
+
+.zone-coordinate-input {
+  width: 6ch;
+  padding: 0 2px;
+  border: 1px solid rgb(255 255 255 / 40%);
+  border-radius: 4px;
+  background: rgb(0 0 0 / 40%);
+  color: inherit;
+  font: inherit;
+  text-align: center;
+}
+
+.zone-coordinate-input:focus {
+  border-color: #fff;
+  outline: none;
+}
+
+.zone-coordinate-input[aria-invalid="true"] {
+  border-color: #ff6b6b;
+  background: rgb(255 80 80 / 25%);
+}
+
+.zone-point-coordinate.is-left {
+  transform: translate(calc(-100% - 18px), 8px);
+}
+
+.zone-point-coordinate.is-above {
+  transform: translate(18px, calc(-100% - 8px));
+}
+
+.zone-point-coordinate.is-left.is-above {
+  transform: translate(calc(-100% - 18px), calc(-100% - 8px));
+}
+
+/* A + in the middle of each edge of the selected zone adds a corner
+   there; it is dragged on as the new corner. */
+.zone-edit-midpoint {
+  position: absolute;
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  padding: 0;
+  transform: translate(-50%, -50%);
+  border: 2px solid var(--zone-accent);
+  border-radius: 50%;
+  background: var(--surface);
+  color: var(--zone-accent);
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1;
+  opacity: 0.85;
+  cursor: copy;
+  touch-action: none;
+}
+
+.zone-edit-midpoint:hover,
+.zone-edit-midpoint:focus-visible {
+  opacity: 1;
+}
+
+/* The coordinates of each saved or unsaved zone and line. */
+.zone-corners {
+  display: flex;
+  flex-basis: 100%;
+  flex-wrap: wrap;
+  gap: 2px 12px;
+  margin: 2px 0 0 16px;
+  padding: 0;
+  list-style: none;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  color: var(--zone-muted);
+}
+
+.zone-saved-list .zone-corners {
+  margin-left: 0;
+}
+
+.zone-draft-list .zone-corners li,
+.zone-saved-list .zone-corners li + li {
+  margin-top: 0;
+  padding: 0;
+}
+
+/* Turns while zone suggestions are generated. */
+.zone-busy {
+  display: inline-block;
+  width: 11px;
+  height: 11px;
+  margin-right: 6px;
+  border: 2px solid var(--zone-accent-line);
+  border-top-color: var(--zone-accent);
+  border-radius: 50%;
+  vertical-align: -1px;
+  animation: zone-busy 0.9s linear infinite;
+}
+
+@keyframes zone-busy {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .zone-busy {
+    animation: none;
+  }
+}
+
+.zone-draw-panel {
+  min-width: 0;
+  padding-top: 8px;
+}
+
+/* Turns tailgating detection on for a line (T3-32). */
+.zone-check {
+  display: flex;
+  width: fit-content;
+  align-items: center;
+  gap: 8px;
+  margin: 4px 0 14px;
+  color: var(--ink-2);
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.zone-draft-list .zone-check {
+  display: inline-flex;
+  margin: 0 0 0 14px;
+}
+
+.zone-field-label {
+  display: block;
+  color: var(--ink-2);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.zone-input {
+  width: 100%;
+  max-width: 400px;
+  margin: 6px 0 10px;
+  padding: 9px 11px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-s);
+  background: var(--bg);
+}
+
+.zone-draw-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.zone-camera-detail .zone-draw-count {
+  margin: 10px 0 0;
+  color: var(--ink-3);
+  font-size: 12px;
+}
+
+.zone-camera-detail .zone-draw-note {
+  margin: 6px 0 0;
+  font-size: 12px;
+  color: var(--zone-muted);
+}
+
+.zone-points {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 10px 0;
+  font-family: var(--mono);
+  font-size: 12px;
+}
+
+.zone-points:empty {
+  display: none;
+}
+
+.zone-points span {
+  padding: 5px 9px;
+  border-radius: 7px;
+  background: var(--surface-2);
+  color: var(--ink-2);
+}
+
+.zone-status-error {
+  margin-top: 10px;
+  padding: 10px 14px;
+  border-radius: var(--radius);
+  background: var(--high-bg);
+  color: var(--high);
+  font-size: 13px;
+}
+
+.zone-status-error ul {
+  margin: 0;
+  padding-left: 18px;
+}
+
+.zone-remove-dialog {
+  width: min(420px, calc(100% - 32px));
+  max-width: 100%;
+  padding: 24px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-l);
+  background: var(--surface);
+  color: var(--ink);
+  box-shadow: 0 20px 50px var(--shadow);
+}
+
+.zone-remove-dialog::backdrop {
+  background: var(--scrim);
+}
+
+.zone-remove-dialog h2 {
+  margin: 0 0 10px;
+  font-family: var(--display);
+  font-size: 20px;
+  font-weight: 800;
+}
+
+.zone-remove-dialog p {
+  margin: 0 0 22px;
+  color: var(--ink-2);
+}
+
+.zone-remove-dialog form {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 10px;
+}
+
+.zone-remove-dialog [data-remove-confirm],
+.zone-remove-dialog [data-discard-confirm] {
+  border-color: var(--high-fill);
+  background: var(--high-fill);
+  color: var(--on-fill);
+}
+
+.zone-remove-dialog [data-remove-confirm]:hover,
+.zone-remove-dialog [data-discard-confirm]:hover {
+  border-color: var(--high);
+  background: var(--high);
+}
+
+/* ---------- Narrow screens ---------- */
+@media (max-width: 900px) {
+  .zone-camera-detail {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas:
+      "back"
+      "title"
+      "counts"
+      "bar"
+      "message"
+      "work";
+  }
+
+  .zone-camera-detail > .zone-edit-bar {
+    justify-content: flex-start;
+  }
+
+  .zone-camera-labels:has(> .zone-draw-panel:not([hidden])) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .zone-camera-detail .zone-toolbar .zone-edit-note {
+    margin-left: 0;
+  }
+}

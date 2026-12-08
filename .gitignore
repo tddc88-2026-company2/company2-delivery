@@ -1,0 +1,21 @@
+# Generated credentials and local environment
+customer-config.json
+customer-config.json.*
+customer-images.tar
+.env
+.env.*
+!.env.example
+.venv*/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+node_modules/
+go.work
+go.work.sum
+*.test
+*.out
+coverage/
+reports/
+*.log
+.DS_Store

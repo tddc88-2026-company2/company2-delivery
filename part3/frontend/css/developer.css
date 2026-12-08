@@ -1,0 +1,31 @@
+/* ---------- Developer (staging only) ---------- */
+.developer-page pre {
+  margin: 0 0 14px;
+  padding: 12px 16px;
+  overflow-x: auto;
+  border-radius: var(--radius);
+  background: var(--code-bg);
+  color: var(--code-ink);
+  font-size: 12.5px;
+}
+
+.developer-page .table-scroll {
+  padding: 4px 18px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-l);
+  background: var(--surface);
+}
+
+.developer-page td {
+  vertical-align: top;
+}
+
+.developer-page tr:last-child td {
+  border-bottom: 0;
+}
+
+.developer-page td small {
+  display: block;
+  margin-top: 4px;
+  color: var(--ink-3);
+}

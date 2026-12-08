@@ -1,0 +1,218 @@
+syntax = "proto3";
+
+package part1_part3;
+
+option go_package = "gitlab.liu.se/tddc88-2026/company2/proto/part1-part3;part1_part3";
+
+// VideoService provides real-time video streaming between Part 1 and Part 3.
+service VideoService {
+  // Part 3 subscribes to a live video stream for a given camera from Part 1.
+  rpc SubscribeVideoStream(VideoStreamRequest) returns (stream VideoChunk);
+}
+
+message VideoStreamRequest {
+  string camera_id = 1;
+}
+
+message VideoChunk {
+  string camera_id = 1;
+  int64 timestamp_ms = 2;
+  bytes payload = 3;
+  int64 sequence_number = 4;
+  string codec = 5;
+}
+
+// ZoneConfigService is served by Part 1. Part 3 calls it every time Part 3
+// starts and every time a zone or line changes.
+service ZoneConfigService {
+  // Replaces all zones and lines Part 1 holds, following the version rule
+  // on ZoneConfig.version. A ZoneConfig with an invalid zone or line is
+  // rejected with INVALID_ARGUMENT.
+  rpc ReplaceZoneConfig(ZoneConfig) returns (ReplaceZoneConfigResponse);
+}
+
+// ZoneConfigProvider is served by Part 3. Part 1 calls it when it starts.
+service ZoneConfigProvider {
+  // Returns all zones and lines that are active now. When Part 3 cannot
+  // read them, for example because PostgreSQL is down, it returns an error
+  // such as UNAVAILABLE, not an empty ZoneConfig, so that Part 1 keeps
+  // asking.
+  rpc GetZoneConfig(GetZoneConfigRequest) returns (ZoneConfig);
+}
+
+// Point is a position in normalised image coordinates, where (0, 0) is the
+// top-left corner and (1, 1) the bottom-right one.
+message Point {
+  double x = 1;
+  double y = 2;
+}
+
+// Zone is an area in the image of one camera channel.
+message Zone {
+  // zones.zone_id in PostgreSQL. It stays the same when the zone is redrawn.
+  string zone_id = 1;
+  // The camera UUID, the same value ingestion sends from CAMERAS_JSON.
+  string camera_id = 2;
+  string channel_id = 3;
+  // The corners in order, at least 3. The first corner is not repeated at
+  // the end, so a triangle is 3 points.
+  repeated Point polygon = 4;
+}
+
+// Line is a line in the image of one camera channel. Its direction is from
+// start to end: side A is to the left of it as seen in the image and side B
+// to the right. Both start and end must be set; a line missing one is
+// invalid.
+message Line {
+  // lines.line_id in PostgreSQL. It stays the same when the line is redrawn.
+  string line_id = 1;
+  string camera_id = 2;
+  string channel_id = 3;
+  Point start = 4;
+  Point end = 5;
+}
+
+// ZoneConfig holds all zones and lines, not only the changed ones.
+message ZoneConfig {
+  repeated Zone zones = 1;
+  repeated Line lines = 2;
+  // Unix milliseconds of the newest change in PostgreSQL, or 0 when nothing
+  // has ever been drawn. It grows with every change and survives a restart
+  // of Part 3. Part 1 accepts the first ZoneConfig it gets, from either RPC,
+  // whatever its version, and after that ignores one with a lower version.
+  int64 version = 3;
+}
+
+// ReplaceZoneConfigResponse says which version Part 1 holds after the call.
+// It is higher than the version sent when Part 1 ignored an older ZoneConfig.
+message ReplaceZoneConfigResponse {
+  int64 applied_version = 1;
+}
+
+message GetZoneConfigRequest {}
+
+// CameraHealthService is served by Part 1. Part 3 subscribes when it
+// starts and again after the stream breaks.
+service CameraHealthService {
+  // Sends the image health state of every camera Part 1 knows first, and
+  // then the new state of a camera each time it arrives. A camera Part 1
+  // has not heard from for 30 seconds is sent with available false.
+  rpc SubscribeCameraHealth(CameraHealthRequest) returns (stream CameraHealth);
+}
+
+message CameraHealthRequest {}
+
+// CameraHealth is the AXIS Image Health Analytics state of one camera,
+// always with every type, never only the changed ones.
+message CameraHealth {
+  // The camera UUID, the same value ingestion sends from CAMERAS_JSON.
+  string camera_id = 1;
+  // False while the state is not known; conditions is then empty.
+  bool available = 2;
+  repeated HealthCondition conditions = 3;
+}
+
+// HealthCondition is one image health type of a camera.
+message HealthCondition {
+  // block, redirect, blur, underexposure or unsuitability.
+  string type = 1;
+  bool active = 2;
+  // Camera time, RFC 3339 in UTC, when the type last changed.
+  string changed_at = 3;
+}
+
+// CameraOpticsService is served by Part 1 (T1-21, AD-18). Part 3 sends it
+// the zoom and focus it wants for every camera, and Part 1 passes them on
+// to ingestion, since Part 3 does not connect to cameras. Part 3 follows
+// the cameras' actual zoom and focus, as ingestion reports them.
+service CameraOpticsService {
+  // Replaces the desired optics Part 1 holds for every camera, following
+  // the version rule on CameraOpticsConfig.version. Part 3 calls it when
+  // it starts, on every change, and each time it subscribes to the actual
+  // optics, so a restarted Part 1 gets it again.
+  rpc ReplaceCameraOptics(CameraOpticsConfig) returns (ReplaceCameraOpticsResponse);
+  // Sends the actual optics of every camera Part 1 knows first, and then a
+  // camera's new optics each time they arrive. A camera Part 1 has not
+  // heard from for 30 seconds is sent with available false.
+  rpc SubscribeCameraOptics(CameraOpticsRequest) returns (stream CameraOptics);
+}
+
+// CameraOpticsConfig is the desired zoom and focus of every camera, never
+// only the changed ones, so sending it twice does no harm.
+message CameraOpticsConfig {
+  repeated DesiredCameraOptics cameras = 1;
+  // Unix milliseconds of the newest change in PostgreSQL, or 0 when no
+  // camera's optics have been set. It grows with every change and survives
+  // a restart of Part 3. Part 1 accepts the first CameraOpticsConfig it
+  // gets whatever its version, and after that ignores one with a lower
+  // version.
+  int64 version = 2;
+}
+
+message ReplaceCameraOpticsResponse {
+  int64 applied_version = 1;
+}
+
+message CameraOpticsRequest {}
+
+// FocusRequest is a one-off focus action asked for from the dashboard.
+enum FocusRequest {
+  FOCUS_REQUEST_UNSPECIFIED = 0;
+  // Run the camera's autofocus.
+  FOCUS_REQUEST_AUTOFOCUS = 1;
+  // Reset the camera's focus, then run its autofocus.
+  FOCUS_REQUEST_RESET = 2;
+}
+
+// DesiredCameraOptics is the zoom and focus Part 3 wants for one camera.
+message DesiredCameraOptics {
+  // The camera UUID, the same value ingestion sends from CAMERAS_JSON.
+  string camera_id = 1;
+  // Optical magnification, from 1.0 to the camera's maximum. Unset when
+  // the zoom has not been set from the dashboard; the camera's zoom is
+  // then left as it is.
+  optional double magnification = 2;
+  // Manual focus position, from 0 (near) to 1 (far). Unset when the focus
+  // is left to the camera's autofocus.
+  optional double focus_position = 3;
+  // The latest focus action asked for and its number. The number grows
+  // with every action, so the same state sent again does not repeat it.
+  // 0 and FOCUS_REQUEST_UNSPECIFIED when none has been asked for.
+  int64 focus_request_id = 4;
+  FocusRequest focus_request = 5;
+  // Unix milliseconds of this camera's latest change in PostgreSQL. It
+  // grows each time the zoom or focus is set from the dashboard, also to
+  // the same value, so Part 1 can pass on a value set again after a
+  // failed change (U1-21-11). 0 when not known, for example from a Part 3
+  // that does not send it; CameraOpticsConfig.version is then the only
+  // version.
+  int64 version = 6;
+}
+
+// CameraOptics is the actual zoom and focus of one camera, as the camera
+// reports them through ingestion.
+message CameraOptics {
+  // The camera UUID, the same value ingestion sends from CAMERAS_JSON.
+  string camera_id = 1;
+  // False while the optics are not known, for example because the camera
+  // or ingestion is not reachable. The optional values are then unset.
+  bool available = 2;
+  // False for a camera without a zoom lens; it gets no zoom or focus.
+  bool zoom_supported = 3;
+  // Current optical magnification, from 1.0 to max_magnification.
+  optional double magnification = 4;
+  optional double max_magnification = 5;
+  // Current focus position, from 0 (near) to 1 (far).
+  optional double focus_position = 6;
+  bool zoom_moving = 7;
+  bool focus_moving = 8;
+  // The CameraOpticsConfig.version ingestion last applied for this
+  // camera, and the number of the focus action it last carried out; 0
+  // for none.
+  int64 applied_version = 9;
+  int64 done_focus_request_id = 10;
+  // Why the camera could not apply the latest change; empty when it did.
+  string error = 11;
+  // Time, RFC 3339 in UTC, when ingestion read these values.
+  string observed_at = 12;
+}

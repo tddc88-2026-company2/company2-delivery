@@ -1,0 +1,471 @@
+/* ---------- Baselines (T3-25) ---------- */
+.baseline-filters {
+  margin-bottom: 22px;
+}
+
+/* When: the day on its own row, From and To beside each other. */
+.baseline-days {
+  grid-column: 1 / -1;
+}
+
+#baselineFilterValidation {
+  grid-column: 1 / -1;
+  margin: 0;
+  color: var(--high);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+/* Each row stands on its own, as in the Event log. */
+#baselineTable table {
+  border-collapse: separate;
+  border-spacing: 0 6px;
+  margin-top: -6px;
+}
+
+#baselineTable th {
+  padding: 4px 16px;
+  border-bottom: 0;
+  white-space: nowrap;
+}
+
+#baselineRows td {
+  padding: 10px 16px;
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+  background: var(--surface);
+  vertical-align: middle;
+  overflow-wrap: break-word;
+}
+
+/* The text wraps, so the table shrinks with the window and Threshold
+   now and Status always fit inside the box. Long camera and zone names stop
+   at two lines with "…" and show in full on hover. */
+#baselineRows .clip {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  overflow-wrap: anywhere;
+}
+
+#baselineRows td.camera {
+  min-width: 140px;
+  max-width: 240px;
+}
+
+#baselineRows td.status {
+  white-space: nowrap;
+}
+
+@media (max-width: 1280px) {
+  #baselineTable th,
+  #baselineRows td {
+    padding-left: 10px;
+    padding-right: 10px;
+  }
+}
+
+#baselineRows td:first-child {
+  border-left: 1px solid var(--line);
+  border-radius: var(--radius) 0 0 var(--radius);
+}
+
+#baselineRows td:last-child {
+  border-right: 1px solid var(--line);
+  border-radius: 0 var(--radius) var(--radius) 0;
+}
+
+/* The metric under the event type, such as "Zone dwell duration". */
+#baselineRows td small {
+  display: block;
+  color: var(--ink-3);
+  font-size: 11.5px;
+}
+
+#baselineRows td small.slot {
+  font-family: var(--mono);
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+#baselineRows td.usual {
+  font-weight: 700;
+}
+
+/* A row opens the threshold panel (T3-24). */
+#baselineRows tr {
+  cursor: pointer;
+}
+
+#baselineRows tr:hover td,
+#baselineRows tr:focus-visible td {
+  background: var(--accent-soft);
+}
+
+#baselineRows td.threshold {
+  font-variant-numeric: tabular-nums;
+}
+
+.pill.changed {
+  color: var(--accent);
+  background: var(--accent-soft);
+}
+
+/* "Show only changed" beside Clear filters. */
+.check {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 36px;
+  color: var(--ink-2);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.check input {
+  width: 16px;
+  height: 16px;
+  margin: 0;
+  accent-color: var(--accent);
+}
+
+/* "✦ Ask or change with AI" at the top of Baselines (T3-29). */
+.ai-assist {
+  display: grid;
+  gap: 10px;
+  margin: 0 0 18px;
+  padding: 16px 22px 14px;
+  border: 1px solid var(--line);
+  border-left: 3px solid var(--accent);
+  border-radius: var(--radius-l);
+  background: var(--surface);
+}
+
+.ai-assist-form {
+  display: flex;
+  gap: 8px;
+}
+
+.ai-assist-form input {
+  flex: 1;
+  min-width: 0;
+}
+
+.ai-assist-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+/* "What can I ask?": the examples open on hover, focus or a click. */
+.ai-assist-help {
+  position: relative;
+}
+
+.ai-assist-help-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 2px 4px;
+  border: 0;
+  background: none;
+  color: var(--ink-3);
+  font-size: 12.5px;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.ai-assist-help-button:hover,
+.ai-assist-help.open .ai-assist-help-button {
+  color: var(--accent);
+}
+
+.ai-assist-help-icon {
+  display: inline-grid;
+  place-items: center;
+  width: 15px;
+  height: 15px;
+  border: 1.5px solid currentColor;
+  border-radius: 50%;
+  font-size: 10px;
+  font-style: italic;
+  font-weight: 700;
+  font-family: Georgia, serif;
+}
+
+/* The padding bridges the gap, so the list stays open on the way to it. */
+.ai-assist-pop {
+  display: none;
+  position: absolute;
+  top: 100%;
+  right: 0;
+  z-index: 20;
+  padding-top: 6px;
+}
+
+.ai-assist-help.open .ai-assist-pop,
+.ai-assist-help:not(.closed):hover .ai-assist-pop,
+.ai-assist-help:not(.closed):focus-within .ai-assist-pop {
+  display: block;
+}
+
+.ai-assist-examples {
+  display: grid;
+  width: min(360px, calc(100vw - 48px));
+  padding: 8px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+  box-shadow: 0 10px 28px rgb(0 0 0 / 18%);
+}
+
+.ai-assist-examples-title {
+  margin: 2px 8px 6px;
+  color: var(--ink-3);
+  font-size: 12px;
+}
+
+.ai-assist-example {
+  padding: 6px 8px;
+  border: 0;
+  border-radius: 7px;
+  background: none;
+  color: var(--ink-2);
+  font-size: 13px;
+  text-align: left;
+  cursor: pointer;
+}
+
+.ai-assist-example:hover,
+.ai-assist-example:focus-visible {
+  background: var(--surface-2);
+  color: var(--accent);
+}
+
+.ai-assist-result {
+  display: grid;
+  gap: 8px;
+}
+
+.ai-assist-result p {
+  margin: 0;
+  line-height: 1.45;
+}
+
+.ai-assist-result:empty {
+  display: none;
+}
+
+.ai-assist-change,
+.ai-assist-answer,
+.ai-assist-question {
+  font-size: 14.5px;
+  font-weight: 600;
+}
+
+.ai-assist-items {
+  margin: 0;
+  padding-left: 20px;
+}
+
+.ai-assist-actions,
+.ai-assist-options {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.ai-assist-foot {
+  color: var(--ink-3);
+  font-size: 12.5px;
+}
+
+.rule-by {
+  padding: 1px 7px;
+  border-radius: 7px;
+  background: var(--surface-2);
+  color: var(--ink-2);
+  font-size: 11.5px;
+  font-weight: 700;
+}
+
+.rule-by.ai {
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+@media (max-width: 600px) {
+  .ai-assist-form {
+    flex-direction: column;
+  }
+}
+
+/* "Your rules" above the baselines (T3-31): folded until opened. */
+.rules {
+  margin: 0 0 18px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-l);
+  background: var(--surface);
+}
+
+.rules-toggle {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 12px;
+  width: 100%;
+  padding: 12px 16px;
+  border: 0;
+  border-radius: var(--radius-l);
+  background: none;
+  color: var(--ink);
+  font-weight: 700;
+  text-align: left;
+}
+
+.rules-toggle::before {
+  content: "▸";
+  color: var(--ink-3);
+}
+
+.rules-toggle[aria-expanded="true"]::before {
+  content: "▾";
+}
+
+#ruleList {
+  padding: 0 16px 14px;
+}
+
+.rules-empty {
+  margin: 0;
+  color: var(--ink-3);
+}
+
+.rules-empty.error {
+  color: var(--high);
+}
+
+/* Only the rule text wraps; the short columns and their headers stay on
+   one line, so a date never breaks in two. */
+#ruleTable th,
+#ruleRows td:not(:first-child) {
+  white-space: nowrap;
+}
+
+/* The flex box sits inside the cell, so the cell keeps the row's height
+   and its border lines up with the rest of the row. */
+.rule-actions > div {
+  display: flex;
+  gap: 12px;
+  justify-content: flex-end;
+}
+
+/* Phones: each rule is a card, the rule text on top and the rest on one
+   line below it, so nothing scrolls sideways. */
+@media (max-width: 600px) {
+  #ruleTable thead {
+    display: none;
+  }
+
+  #ruleTable table,
+  #ruleRows {
+    display: block;
+  }
+
+  #ruleRows tr {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px 14px;
+    padding: 10px 0;
+    border-bottom: 1px solid var(--line);
+  }
+
+  #ruleRows td {
+    padding: 0;
+    border: 0;
+  }
+
+  #ruleRows td:first-child {
+    flex-basis: 100%;
+  }
+
+  #ruleRows td.rule-actions {
+    margin-left: auto;
+  }
+}
+
+.rule-actions .danger {
+  color: var(--high);
+}
+
+/* On narrow screens each baseline is a card with its labels, so no
+   column is cut off at the edge of the screen. */
+@media (max-width: 1000px) {
+  #baselineTable table,
+  #baselineTable tbody,
+  #baselineRows tr,
+  #baselineRows td {
+    display: block;
+  }
+
+  #baselineTable thead {
+    display: none;
+  }
+
+  #baselineTable table {
+    border-spacing: 0;
+    margin-top: 0;
+  }
+
+  #baselineRows tr {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+    gap: 8px 16px;
+    margin-bottom: 8px;
+    padding: 12px 14px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    background: var(--surface);
+  }
+
+  #baselineRows tr:hover,
+  #baselineRows tr:focus-visible {
+    background: var(--accent-soft);
+  }
+
+  #baselineRows td,
+  #baselineRows td:first-child,
+  #baselineRows td:last-child {
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background: none;
+    white-space: normal;
+    min-width: 0;
+  }
+
+  #baselineRows tr:hover td,
+  #baselineRows tr:focus-visible td {
+    background: none;
+  }
+
+  #baselineRows td::before {
+    content: attr(data-label);
+    display: block;
+    color: var(--ink-3);
+    font-size: 10.5px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+
+  #baselineRows td.camera {
+    grid-column: 1 / -1;
+    max-width: none;
+  }
+}

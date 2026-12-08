@@ -1,0 +1,810 @@
+/* ---------- Statistics (T3-35) ---------- */
+
+/* Each part of the view is a card. */
+.stats-card {
+  min-width: 0;
+  padding: 16px 18px 18px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-l);
+  background: var(--surface);
+}
+
+.stats-card > h3 {
+  margin: 0 0 12px;
+  font-family: var(--display);
+  font-size: 15px;
+  font-weight: 800;
+}
+
+.stats-card > h3 small {
+  margin-left: 6px;
+  color: var(--ink-3);
+  font-family: var(--font);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.stats-none {
+  margin: 0;
+  padding: 14px 0;
+  color: var(--ink-3);
+  font-size: 13px;
+}
+
+/* 1. Period, filters and measure, then the chips of the chosen filters.
+   The rows are as wide as the card, so they wrap instead of growing
+   past it on a narrow screen. */
+.stats-filters {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+  margin-bottom: 14px;
+}
+
+.stats-filter-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.stats-field {
+  flex: 1 1 130px;
+  min-width: 120px;
+  max-width: 190px;
+}
+
+/* On a wide screen the fields give way down to 90 px, so the period,
+   the filters, the measure and Refresh fit on one row. */
+@media (min-width: 1200px) {
+  .stats-field {
+    flex-basis: 90px;
+    min-width: 90px;
+  }
+}
+
+/* A long name is cut off in the field, not drawn over the next one. */
+.stats-field .filter-select,
+.stats-field .control,
+.stats-field .filter-select-value {
+  min-width: 0;
+  max-width: 100%;
+}
+
+.stats-field .filter-select-value {
+  white-space: nowrap;
+}
+
+/* Show, the measure and Refresh stay together while the row has room
+   for them, and wrap inside the card when it has not. */
+.stats-show {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-left: auto;
+  color: var(--ink-3);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+/* A row of buttons where one is chosen: the period and the measure. */
+.stats-switch {
+  display: inline-flex;
+  gap: 2px;
+  padding: 3px;
+  border: 1px solid var(--line-strong);
+  border-radius: 999px;
+  background: var(--surface);
+}
+
+.stats-switch button {
+  min-height: 32px;
+  padding: 5px 12px;
+  border: 0;
+  border-radius: 999px;
+  background: none;
+  color: var(--ink-2);
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.stats-switch button:hover {
+  background: var(--surface-2);
+  color: var(--ink);
+}
+
+.stats-switch button[aria-pressed="true"] {
+  background: var(--ink);
+  color: var(--bg);
+}
+
+.stats-period-text,
+.stats-updated {
+  margin: 0;
+  color: var(--ink-3);
+  font-size: 12px;
+}
+
+.stats-updated {
+  margin-left: auto;
+}
+
+.stats-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.stats-chips:empty {
+  display: none;
+}
+
+.stats-chip {
+  padding: 4px 10px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.stats-chip:hover {
+  background: var(--surface-3);
+  color: var(--ink);
+}
+
+.stats-body {
+  display: grid;
+  gap: 14px;
+}
+
+.stats-body[hidden] {
+  display: none;
+}
+
+/* While a new answer is awaited the parts keep what they showed. */
+.stats-body[aria-busy="true"] {
+  opacity: 0.6;
+}
+
+.stats-grid {
+  display: grid;
+  gap: 14px;
+}
+
+.stats-grid-2 {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.stats-grid-4 {
+  grid-template-columns: repeat(3, minmax(0, 1fr)) minmax(0, 1.25fr);
+}
+
+/* 2. The four numbers. */
+.stats-tiles {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.stats-tile {
+  display: grid;
+  gap: 2px;
+  padding: 14px 18px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-l);
+  background: var(--surface);
+}
+
+.stats-tile-label {
+  color: var(--ink-2);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.stats-tile-value {
+  font-family: var(--display);
+  font-size: 30px;
+  font-weight: 800;
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+}
+
+.stats-tile-change {
+  min-height: 1.4em;
+  color: var(--ink-3);
+  font-size: 13px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.stats-tile-change.worse,
+.stats-result .worse {
+  color: var(--high);
+}
+
+.stats-tile-change.better,
+.stats-result .better {
+  color: var(--ok);
+}
+
+/* 3. Over time: an axis, one bar per bucket and the previous period's
+   line over them, and the buckets' labels under. */
+.stats-trend {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  grid-template-rows: 170px auto;
+  gap: 6px 8px;
+}
+
+.stats-axis {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  align-items: flex-end;
+  color: var(--ink-3);
+  font-size: 11px;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+
+.stats-axis span:first-child {
+  transform: translateY(-50%);
+}
+
+.stats-axis span:last-child {
+  transform: translateY(50%);
+}
+
+/* The grid lines at the top and the middle; the bottom is the border. */
+.stats-plot {
+  position: relative;
+  border-bottom: 1px solid var(--line-strong);
+  background:
+    linear-gradient(var(--line), var(--line)) top / 100% 1px no-repeat,
+    linear-gradient(var(--line), var(--line)) center / 100% 1px no-repeat;
+}
+
+.stats-bars,
+.stats-labels {
+  display: grid;
+  grid-template-columns: repeat(var(--buckets), minmax(0, 1fr));
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.stats-bars {
+  height: 100%;
+}
+
+.stats-bars li {
+  height: 100%;
+  padding: 0 14%;
+}
+
+.stats-bar {
+  display: block;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  border-radius: 3px;
+  background: none;
+}
+
+button.stats-bar:hover .stats-seg {
+  filter: brightness(1.15);
+}
+
+.stats-stack {
+  display: flex;
+  flex-direction: column-reverse;
+  height: 100%;
+}
+
+.stats-seg {
+  display: block;
+  flex: none;
+}
+
+.stats-stack .stats-seg:last-child {
+  border-radius: 3px 3px 0 0;
+}
+
+.stats-seg.high {
+  background: var(--high-fill);
+}
+
+.stats-seg.medium {
+  background: var(--med-fill);
+}
+
+.stats-seg.low {
+  background: var(--low-fill);
+}
+
+.stats-seg.all {
+  background: var(--accent);
+}
+
+.stats-previous {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+}
+
+.stats-previous polyline {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 1.5;
+  stroke-dasharray: 4 3;
+  vector-effect: non-scaling-stroke;
+}
+
+.stats-labels {
+  grid-column: 2;
+  color: var(--ink-3);
+  font-size: 11px;
+  text-align: center;
+  white-space: nowrap;
+}
+
+/* A label can be wider than its bar, as when every seventh is written. */
+.stats-labels li {
+  display: flex;
+  justify-content: center;
+}
+
+.stats-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+  margin: 10px 0 0;
+  color: var(--ink-2);
+  font-size: 12px;
+}
+
+.stats-legend span {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.stats-legend .stats-seg {
+  width: 10px;
+  height: 10px;
+  border-radius: 2px;
+}
+
+.stats-dash {
+  width: 18px;
+  border-top: 2px dashed var(--ink);
+}
+
+/* 4. Weekday and hour: the colour's strength is the cell's value. */
+.stats-heat {
+  display: grid;
+  grid-template-columns: 34px repeat(24, minmax(0, 1fr));
+  gap: 2px;
+  align-items: center;
+}
+
+.stats-heat-day,
+.stats-heat-hour {
+  color: var(--ink-3);
+  font-size: 11px;
+}
+
+.stats-heat-hour {
+  white-space: nowrap;
+}
+
+.stats-cell {
+  position: relative;
+  height: 22px;
+  padding: 0;
+  border: 0;
+  border-radius: 3px;
+  background: var(--surface-2);
+}
+
+.stats-cell::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 3px;
+  background: var(--accent);
+  opacity: var(--strength, 0);
+}
+
+.stats-cell:hover {
+  outline: 2px solid var(--ink-3);
+  outline-offset: 1px;
+}
+
+.stats-cell[aria-pressed="true"] {
+  outline: 2px solid var(--ink);
+  outline-offset: 1px;
+}
+
+/* 5. Bar lists: a name, a bar and a value per row. */
+.stats-rows {
+  display: grid;
+  gap: 2px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.stats-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1.6fr) minmax(30px, 1fr) auto;
+  gap: 10px;
+  align-items: center;
+  width: 100%;
+  padding: 5px 6px;
+  border: 0;
+  border-radius: var(--radius-s);
+  background: none;
+  color: var(--ink);
+  font-size: 13px;
+  text-align: left;
+}
+
+button.stats-row:hover {
+  background: var(--surface-2);
+}
+
+.stats-row.faded {
+  opacity: 0.4;
+}
+
+.stats-row[aria-pressed="true"] {
+  background: var(--accent-soft);
+}
+
+.stats-row-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.stats-row-track {
+  height: 10px;
+  border-radius: 3px;
+  background: var(--surface-2);
+  overflow: hidden;
+}
+
+.stats-row-track i {
+  display: block;
+  height: 100%;
+  border-radius: 3px;
+  background: var(--accent);
+}
+
+.stats-row-value {
+  min-width: 3.2em;
+  font-weight: 600;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+/* 6. The camera's zones on its image; without an image, a plain surface. */
+.stats-zone-map {
+  position: relative;
+  overflow: hidden;
+  border-radius: var(--radius-s);
+  background: var(--surface-3);
+}
+
+.stats-zone-map:not(:has(img)) {
+  aspect-ratio: 16 / 9;
+}
+
+.stats-zone-map img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.stats-zone-map svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.stats-zone-map polygon {
+  fill: var(--accent);
+  stroke: var(--accent);
+  stroke-width: 2;
+  vector-effect: non-scaling-stroke;
+  cursor: pointer;
+}
+
+.stats-zone-map polygon.chosen {
+  stroke: var(--ink);
+  stroke-width: 3;
+}
+
+.stats-zone {
+  position: absolute;
+  padding: 2px 8px;
+  border: 1px solid var(--line-strong);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--ink);
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+  transform: translate(-50%, -50%);
+}
+
+.stats-zone[aria-pressed="true"] {
+  background: var(--ink);
+  color: var(--bg);
+}
+
+/* 7. Event types. */
+.stats-types .num {
+  text-align: right;
+}
+
+.stats-types thead button {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  letter-spacing: inherit;
+  text-transform: inherit;
+}
+
+.stats-types thead button:hover {
+  color: var(--ink);
+}
+
+.stats-types tbody th {
+  padding: 8px 14px 8px 0;
+  border-bottom: 1px solid var(--line);
+  color: var(--ink);
+  font-size: 13px;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+.stats-types tbody tr {
+  cursor: pointer;
+}
+
+.stats-types tbody tr:hover {
+  background: var(--surface-2);
+}
+
+.stats-types tbody tr.faded {
+  opacity: 0.4;
+}
+
+.stats-types tbody tr.chosen {
+  background: var(--accent-soft);
+}
+
+.stats-type {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--ink);
+  font-weight: 600;
+  text-align: left;
+}
+
+.stats-type:hover {
+  text-decoration: underline;
+}
+
+.stats-sev {
+  display: flex;
+  width: 120px;
+  height: 10px;
+  border-radius: 3px;
+  background: var(--surface-2);
+  overflow: hidden;
+}
+
+.stats-sev i {
+  display: block;
+  height: 100%;
+}
+
+.stats-sev .high {
+  background: var(--high-fill);
+}
+
+.stats-sev .medium {
+  background: var(--med-fill);
+}
+
+.stats-sev .low {
+  background: var(--low-fill);
+}
+
+.stats-log {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 10px;
+  margin: 12px 0 0;
+  color: var(--ink-3);
+  font-size: 12px;
+}
+
+/* No anomalies to show: the link stays in place but is off. */
+.stats-log .linkish:disabled {
+  color: var(--ink-3);
+  text-decoration: none;
+}
+
+/* 8. What if the threshold were different? */
+.stats-whatif {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);
+  gap: 24px;
+  align-items: start;
+}
+
+.stats-whatif[hidden] {
+  display: none;
+}
+
+.stats-threshold {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  color: var(--ink-2);
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.stats-threshold input[type="range"] {
+  flex: 1 1 160px;
+  accent-color: var(--accent);
+}
+
+.stats-threshold input.control {
+  width: 6.5em;
+  min-height: 36px;
+}
+
+.stats-threshold-error {
+  margin: 6px 0 0;
+  color: var(--high);
+  font-size: 13px;
+}
+
+.stats-result {
+  margin: 12px 0 4px;
+  font-size: 15px;
+}
+
+[aria-busy="true"] > .stats-result {
+  opacity: 0.6;
+}
+
+.stats-left-out {
+  margin: 0 0 6px;
+  color: var(--ink-3);
+  font-size: 12px;
+}
+
+/* Always shown with a result: the number is an estimate (U3-35-25). */
+.stats-estimate {
+  max-width: 62ch;
+  margin: 10px 0 0;
+  padding-left: 10px;
+  border-left: 3px solid var(--warn-fill);
+  color: var(--ink-2);
+  font-size: 12px;
+}
+
+.stats-hist {
+  position: relative;
+  height: 150px;
+  margin-top: 34px;
+  border-bottom: 1px solid var(--line-strong);
+}
+
+.stats-hist-bars {
+  display: grid;
+  grid-template-columns: repeat(var(--bins), minmax(0, 1fr));
+  gap: 2px;
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.stats-hist-bars li {
+  display: flex;
+  align-items: flex-end;
+  height: 100%;
+}
+
+.stats-hist-bars i {
+  display: block;
+  width: 100%;
+  border-radius: 2px 2px 0 0;
+  background: var(--ink-3);
+}
+
+.stats-hist-bars .above i {
+  background: var(--high-fill);
+}
+
+/* The tried threshold, and dashed the typical one, with their texts
+   above the bars. */
+.stats-hist-line {
+  position: absolute;
+  top: -30px;
+  bottom: 0;
+  border-left: 2px solid var(--ink);
+  pointer-events: none;
+}
+
+.stats-hist-line.typical {
+  top: -15px;
+  border-left: 1px dashed var(--ink-3);
+}
+
+.stats-hist-line span {
+  position: absolute;
+  top: -2px;
+  left: 5px;
+  color: var(--ink);
+  font-size: 11px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.stats-hist-line.typical span {
+  color: var(--ink-3);
+}
+
+.stats-hist-line.flip span {
+  left: auto;
+  right: 5px;
+}
+
+.stats-hist-axis {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 4px;
+  color: var(--ink-3);
+  font-size: 11px;
+}
+
+/* Narrow: the parts stack in one column. */
+@media (max-width: 900px) {
+  .stats-grid-2,
+  .stats-grid-4,
+  .stats-whatif {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .stats-tiles {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .stats-show,
+  .stats-updated {
+    margin-left: 0;
+  }
+}

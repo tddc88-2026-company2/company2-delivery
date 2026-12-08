@@ -1,0 +1,39 @@
+{
+  "endpoint": {
+    "host": "dashboard.example.org",
+    "ingress_class": "traefik",
+    "tls_secret": "dashboard-tls",
+    "login": "disabled"
+  },
+  "namespace": "analytics-system",
+  "release": {
+    "tag": "v1.0.0-rc.286944.883350",
+    "commit": "71e817d9823e34efd28aced5f7fb0ea846618923"
+  },
+  "images": {
+    "part1": "ghcr.io/tddc88-2026-company2/company2-delivery-part1@sha256:4ceb818f6ecb179086e1e06a75616b1c2ad601cf24f2b1cf1f0792f9fe2d598d",
+    "part2": "ghcr.io/tddc88-2026-company2/company2-delivery-part2@sha256:2a15e6d2dc64c52cc87fc15a3bd65f9aba8f6e28a3f61c7abaf5cedbf54522cd",
+    "part3": "ghcr.io/tddc88-2026-company2/company2-delivery-part3@sha256:bada0ef0dcaf9262a2be6ec728f5be4cfb94cf07ffcd5fef9cb52407242446e4",
+    "frontend": "ghcr.io/tddc88-2026-company2/company2-delivery-frontend@sha256:44cce3ab907d02b889487dfbccd070b3b95792657623dd3745acf0db026ac244",
+    "video-service": "ghcr.io/tddc88-2026-company2/company2-delivery-video-service@sha256:6b9fe4eba6dbbd5e031f8091fa896fd6c9fcf313c50869170bb9f3856e1211ff",
+    "ingestion": "ghcr.io/tddc88-2026-company2/company2-delivery-ingestion@sha256:1edcb8f3a7bfbca342f053d8a4fac30e6f29631d38dac1bf4b9f1e11f632f2b5",
+    "postgres": "timescale/timescaledb:latest-pg15@sha256:6343bdc87ca132c6b53acb26113a6bad1821d188fa39975a745f32ddd9757634",
+    "influxdb": "influxdb:2.7@sha256:b8d940ca9376f85118260f5b6bd236b8a00b1749c3350c5578d4cde8e27f31f2"
+  },
+  "storage_class": "",
+  "storage": {
+    "postgres": "5Gi",
+    "influxdb": "5Gi"
+  },
+  "timezone": "Europe/Stockholm",
+  "camera_id": "00000000-0000-0000-0000-0000000000c1",
+  "cameras": [],
+  "camera_snapshots": true,
+  "camera_snapshot_ca_file": "",
+  "credentials": {
+    "POSTGRES_PASSWORD": "<generated-by-init>",
+    "PART3_DB_PASSWORD": "<generated-by-init>",
+    "INFLUXDB_INIT_PASSWORD": "<generated-by-init>",
+    "INFLUXDB_TOKEN": "<generated-by-init>"
+  }
+}

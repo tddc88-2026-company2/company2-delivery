@@ -1,0 +1,47 @@
+syntax = "proto3";
+
+package part3_video_service;
+
+option go_package = "gitlab.liu.se/tddc88-2026/company2/proto/part3-video_service;part3_video_service";
+
+// Part3VideoService handles on-demand video clip retrieval and streaming requests from Part 3.
+service Part3VideoService {
+  // Stream the on-demand MP4 video clip for a given camera and timestamp range in chunks to Part 3.
+  rpc StreamVideoClip(StreamVideoClipRequest) returns (stream VideoClipChunk);
+
+  // Retrieve metadata and availability about video for a given camera and timestamp range.
+  rpc GetVideoClipInfo(GetVideoClipInfoRequest) returns (VideoClipInfoResponse);
+}
+
+message StreamVideoClipRequest {
+  string camera_id = 1;
+  int64 start_time_ms = 2;
+  int64 end_time_ms = 3;
+  int64 offset_bytes = 4;
+  string anomaly_id = 5;
+}
+
+message VideoClipChunk {
+  string camera_id = 1;
+  int64 offset = 2;
+  bytes data = 3;
+  bool is_last = 4;
+  string anomaly_id = 5;
+}
+
+message GetVideoClipInfoRequest {
+  string camera_id = 1;
+  int64 start_time_ms = 2;
+  int64 end_time_ms = 3;
+  string anomaly_id = 4;
+}
+
+message VideoClipInfoResponse {
+  string camera_id = 1;
+  bool available = 2;
+  int64 file_size = 3;
+  int64 duration_ms = 4;
+  string content_type = 5;
+  string message = 6;
+  string anomaly_id = 7;
+}

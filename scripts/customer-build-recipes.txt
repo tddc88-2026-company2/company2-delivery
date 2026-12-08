@@ -1,0 +1,6 @@
+part1 . part1/Dockerfile
+part2 part2 part2/Dockerfile
+part3 part3/backend part3/backend/Dockerfile
+frontend part3/frontend part3/frontend/Dockerfile
+ingestion . ingestion/Dockerfile
+video-service . video-service/Dockerfile

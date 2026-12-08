@@ -1,0 +1,601 @@
+/* ---------- Start page: one day ---------- */
+.day {
+  display: grid;
+  grid-template-columns: 290px minmax(0, 1fr);
+  gap: 36px;
+  margin-bottom: 26px;
+  padding: 22px 26px 18px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-xl);
+  background: var(--surface);
+}
+
+.day-summary {
+  display: grid;
+  gap: 14px;
+  align-content: space-between;
+}
+
+.day-nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.day-nav .control {
+  min-height: 32px;
+  padding: 5px 12px;
+}
+
+.day-title {
+  display: grid;
+  gap: 2px;
+  margin: 0;
+}
+
+.day-title small {
+  color: var(--ink-3);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.day-title span {
+  /* The date is the day's heading, calmer than the count below it, which
+     is the day's one large figure. */
+  color: var(--ink-2);
+  font-size: 22px;
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: -0.01em;
+}
+
+.day-count {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  margin: 0;
+  padding-top: 14px;
+  border-top: 1px solid var(--line);
+  color: var(--ink-2);
+  font-weight: 600;
+}
+
+.day-count b {
+  font-family: var(--display);
+  font-size: 58px;
+  font-weight: 800;
+  line-height: 0.9;
+  letter-spacing: -0.04em;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+
+.day-split {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.day-split:empty {
+  display: none;
+}
+
+.day-note {
+  margin: 0;
+  color: var(--ink-3);
+  font-size: 12.5px;
+}
+
+/* "✦ Summarize this day" (T3-30), under the day's numbers. */
+.ai-summarize {
+  justify-self: start;
+  border-color: var(--accent-soft);
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+.ai-summarize:not([disabled]):hover {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+
+/* The day's AI summary, between the day's numbers and its hours. */
+.ai-summary {
+  display: grid;
+  gap: 10px;
+  margin: -12px 0 26px;
+  padding: 16px 22px 14px;
+  border: 1px solid var(--line);
+  border-left: 3px solid var(--accent);
+  border-radius: var(--radius-l);
+  background: var(--surface);
+}
+
+/* The close button stays top right; the day's name wraps instead. */
+.ai-summary-head {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: baseline;
+  gap: 4px 12px;
+}
+
+.ai-summary-label {
+  margin: 0;
+  color: var(--accent);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.ai-summary-title {
+  color: var(--ink-2);
+  font-weight: 600;
+}
+
+.ai-summary-close {
+  padding: 0 6px;
+  border: 0;
+  border-radius: var(--radius-s);
+  background: none;
+  color: var(--ink-3);
+  font-size: 20px;
+  line-height: 1;
+}
+
+.ai-summary-close:hover {
+  background: var(--surface-2);
+  color: var(--ink);
+}
+
+.ai-summary-status {
+  margin: 0;
+  color: var(--ink-3);
+}
+
+.ai-summary-status.error {
+  color: var(--high);
+}
+
+.ai-summary-points {
+  display: grid;
+  gap: 2px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* A point is a link to its anomalies in the Event log. */
+.ai-summary-point {
+  display: flex;
+  gap: 10px;
+  align-items: baseline;
+  width: 100%;
+  padding: 6px 10px 6px 18px;
+  border: 0;
+  border-radius: var(--radius-s);
+  background: none;
+  color: var(--ink);
+  font-size: 14.5px;
+  line-height: 1.45;
+  text-align: left;
+  position: relative;
+}
+
+.ai-summary-point::before {
+  content: "";
+  position: absolute;
+  top: 0.95em;
+  left: 6px;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--accent);
+}
+
+.ai-summary-go {
+  margin-left: auto;
+  color: var(--accent);
+  opacity: 0;
+}
+
+.ai-summary-point:hover,
+.ai-summary-point:focus-visible {
+  background: var(--accent-soft);
+}
+
+.ai-summary-point:hover .ai-summary-go,
+.ai-summary-point:focus-visible .ai-summary-go {
+  opacity: 1;
+}
+
+.ai-summary-quiet {
+  margin: 0;
+  font-size: 14.5px;
+  line-height: 1.45;
+}
+
+.ai-summary-foot {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  margin: 0;
+  color: var(--ink-3);
+  font-size: 12.5px;
+}
+
+.ai-summary-foot .linkish {
+  font-size: 12.5px;
+}
+
+.day-chart {
+  display: grid;
+  grid-template-rows: 1fr auto;
+  gap: 6px;
+  min-width: 0;
+}
+
+/* While a day loads its bars are greyed. */
+.day[aria-busy="true"] .day-chart {
+  opacity: 0.6;
+}
+
+.day-bars {
+  display: grid;
+  grid-template-columns: repeat(24, minmax(0, 1fr));
+  gap: 5px;
+  align-items: end;
+  height: 150px;
+  margin: 0;
+  padding: 0;
+  border-bottom: 1px solid var(--line);
+  list-style: none;
+}
+
+.day-hour {
+  position: relative;
+  height: 100%;
+}
+
+.day-stack {
+  display: flex;
+  flex-direction: column-reverse;
+  gap: 2px;
+  height: 100%;
+}
+
+.day-seg {
+  display: block;
+  border-radius: 3px;
+}
+
+.day-seg.high {
+  background: var(--high-fill);
+}
+
+.day-seg.medium {
+  background: var(--med-fill);
+}
+
+.day-seg.low {
+  background: var(--low-fill);
+}
+
+.day-seg.all {
+  background: var(--ink-3);
+}
+
+/* An hour without anomalies keeps a short mark on the base line. */
+.day-hour.no-anomalies::after {
+  content: "";
+  position: absolute;
+  bottom: 0;
+  left: 30%;
+  right: 30%;
+  height: 3px;
+  border-radius: 2px;
+  background: var(--line-strong);
+}
+
+.day-hour.now {
+  outline: 2px dashed var(--accent);
+  outline-offset: 3px;
+  border-radius: 4px;
+}
+
+.day-hour.later {
+  opacity: 0.35;
+}
+
+/* An hour with anomalies is a button that lists only that hour. */
+.day-bar {
+  display: block;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  border-radius: 4px;
+  background: none;
+}
+
+.day-bar:hover .day-seg {
+  filter: brightness(1.12);
+}
+
+.day-hour.dimmed {
+  opacity: 0.3;
+}
+
+.day-hour.selected .day-bar {
+  outline: 2px solid var(--ink);
+  outline-offset: 3px;
+}
+
+.day-filter {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 12px;
+  color: var(--ink-2);
+  font-weight: 600;
+}
+
+.day-filter .control {
+  min-height: 32px;
+  padding: 5px 12px;
+}
+
+.day-axis {
+  display: grid;
+  grid-template-columns: repeat(24, minmax(0, 1fr));
+  gap: 5px;
+  color: var(--ink-3);
+  font-family: var(--mono);
+  font-size: 11px;
+  text-align: center;
+}
+
+/* The day's anomalies per hour, on a time line. */
+.day-list {
+  display: grid;
+  gap: 6px;
+}
+
+.hour-group {
+  display: grid;
+  gap: 6px;
+}
+
+.hour-head {
+  margin: 0;
+  font: inherit;
+}
+
+.hour-toggle {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 9px 14px;
+  border: 1.5px dashed var(--line-strong);
+  border-radius: var(--radius);
+  background: none;
+  color: var(--ink-2);
+  text-align: left;
+}
+
+.hour-toggle:hover {
+  border-color: var(--ink-3);
+  color: var(--ink);
+}
+
+.hour-toggle b {
+  font-family: var(--display);
+  font-size: 14px;
+  font-weight: 800;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+
+.hour-count {
+  font-weight: 600;
+}
+
+.hour-dots {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.hour-dots i {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+}
+
+.hour-dots .high {
+  background: var(--high-fill);
+}
+
+.hour-dots .medium {
+  background: var(--med-fill);
+}
+
+.hour-dots .low {
+  background: var(--low-fill);
+}
+
+.hour-open {
+  margin-left: auto;
+  color: var(--ink-3);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+/* An open hour: its time as a dark tag, and its cards on a time line. */
+.hour-group.open .hour-toggle {
+  padding: 4px 0;
+  border: 0;
+}
+
+.hour-group.open .hour-toggle b,
+.hour-label b {
+  padding: 3px 11px;
+  border-radius: 999px;
+  background: var(--ink);
+  color: var(--bg);
+  font-size: 13px;
+}
+
+/* The Event log's hour headings: like an open hour on the start
+   page, but not folded, since the log is paged. */
+.hour-label {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  padding: 4px 0;
+  color: var(--ink-2);
+}
+
+.hour-label b {
+  font-family: var(--display);
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+
+.hour-date {
+  color: var(--ink);
+  font-weight: 700;
+}
+
+/* A normal event is a lower, one-line card, so the anomalies among them
+   stand out, as the table's normal rows did. */
+.card.normal-event {
+  padding-block: 5px;
+}
+
+/* Its star keeps the full size to tap, but reaches into the
+   padding, so the card stays low. */
+.card.normal-event .star {
+  margin-block: -6px;
+}
+
+.card.normal-event .when {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  white-space: nowrap;
+}
+
+.card.normal-event .when b {
+  font-size: 13px;
+}
+
+.card.normal-event .when small {
+  font-size: 10.5px;
+}
+
+.card.normal-event .what {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  column-gap: 10px;
+}
+
+.card.normal-event .what h3 {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.hour-group.open .hour-dots {
+  display: none;
+}
+
+.hour-cards {
+  position: relative;
+  padding-left: 34px;
+}
+
+.hour-cards::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 13px;
+  width: 2px;
+  border-radius: 2px;
+  background: var(--line);
+}
+
+/* Positioned against .hour-cards; the top margin puts it level with the
+   card's time. */
+.hour-cards .card::before {
+  content: "";
+  position: absolute;
+  left: 9px;
+  margin-top: 6px;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--sev);
+  box-shadow: 0 0 0 4px var(--bg);
+}
+
+.day-list + .backlink {
+  padding: 16px 0 0;
+}
+
+/* ---------- Narrow screens ---------- */
+@media (max-width: 900px) {
+  .day {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 22px;
+  }
+}
+
+@media (max-width: 600px) {
+  .day {
+    padding: 18px 16px 14px;
+  }
+
+  .day-title span {
+    font-size: 19px;
+  }
+
+  .day-count b {
+    font-size: 46px;
+  }
+
+  .day-bars {
+    gap: 2px;
+    height: 110px;
+  }
+
+  .day-axis {
+    gap: 2px;
+  }
+
+  /* "Normal" stays on the same row as the star, so the card stays
+     low. */
+  .card.normal-event {
+    grid-template-areas: "when what severity star";
+    grid-template-columns: 52px minmax(0, 1fr) auto 36px;
+  }
+
+  .hour-cards {
+    padding-left: 26px;
+  }
+
+  .hour-cards::before {
+    left: 9px;
+  }
+
+  .hour-cards .card::before {
+    left: 5px;
+  }
+}

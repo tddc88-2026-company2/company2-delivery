@@ -1,0 +1,719 @@
+/* ---------- Cameras ---------- */
+/* Camera grids (Cameras and Zones & lines): the tiles grow to fill the
+   width, with as many columns as suit the number of cameras. */
+.cams,
+.zone-camera-grid {
+  --cols: 2;
+
+  display: grid;
+  grid-template-columns: repeat(var(--cols), minmax(0, 1fr));
+  gap: 18px;
+}
+
+.cams:has(> :nth-child(3)),
+.zone-camera-grid:has(> :nth-child(3)) {
+  --cols: 3;
+}
+
+.cams:has(> :nth-child(4):last-child),
+.zone-camera-grid:has(> :nth-child(4):last-child) {
+  --cols: 2;
+}
+
+.cams:has(> :nth-child(7)),
+.zone-camera-grid:has(> :nth-child(7)) {
+  --cols: 4;
+}
+
+.cams:has(> :nth-child(9)),
+.zone-camera-grid:has(> :nth-child(9)) {
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+}
+
+/* One camera fills the width, up to a size where it still fits on the
+   screen. */
+.cams:has(> :only-child),
+.zone-camera-grid:has(> :only-child) {
+  grid-template-columns: minmax(0, 1100px);
+  justify-content: center;
+}
+
+/* The camera views use more of a wide screen. */
+.app:has(#camerasView:not([hidden])),
+.app:has(#zonesLinesView:not([hidden])) {
+  max-width: 1680px;
+}
+
+.camcard {
+  display: grid;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-l);
+  background: var(--surface);
+  cursor: pointer;
+}
+
+.camcard:hover {
+  border-color: var(--line-strong);
+}
+
+.camcard .thumb {
+  margin: 8px 8px 0;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  border-radius: 14px;
+  background: var(--surface-3);
+}
+
+.camcard .cc-body {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 12px 16px 14px;
+  border: 0;
+  background: none;
+  text-align: left;
+}
+
+.camcard .cc-body b {
+  font-family: var(--display);
+  font-size: 17px;
+  font-weight: 800;
+}
+
+.camcard .cc-body em {
+  display: block;
+  color: var(--ink-3);
+  font-size: 12.5px;
+  font-style: normal;
+}
+
+.camcard .cc-body .badge {
+  margin-left: auto;
+}
+
+/* Left out while the picture says "No signal". */
+.camcard .badge[hidden] {
+  display: none;
+}
+
+/* On a camera card while the camera has a problem (js/cameras.js). */
+.health-flag-slot {
+  display: inline-flex;
+  margin-left: auto;
+}
+
+.health-flag-slot:empty {
+  display: none;
+}
+
+.health-flag-slot + .badge {
+  margin-left: 0;
+}
+
+.health-flag {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: var(--warn-bg);
+}
+
+/* The open camera: video with room for live events beside it, and the
+   image health under both. The other cards are hidden. */
+.cams.has-expanded .camcard:not(.expanded) {
+  display: none;
+}
+
+/* The video column is as wide as a 16:9 video that fits the screen's
+   height, so the video always fills it and the name, status and button
+   above line up with the video's edges. */
+.camcard.expanded {
+  /* The containing block of the zones and lines over the video. */
+  position: relative;
+  grid-column: 1 / -1;
+  grid-template-columns:
+    minmax(0, calc((100vh - 200px) * 16 / 9))
+    minmax(240px, 320px);
+  justify-content: start;
+  grid-template-areas:
+    "body ."
+    "thumb live"
+    "health health";
+  overflow: visible;
+  border: 0;
+  background: none;
+  cursor: default;
+}
+
+.camcard.expanded .thumb {
+  /* The containing block of the note over the player. */
+  position: relative;
+  grid-area: thumb;
+  margin: 0;
+  border-radius: var(--radius-l);
+  background: #000;
+}
+
+/* Over the open camera's player until a picture comes: "Connecting…",
+   then "No signal". It has the cards' placeholder look, so that a camera
+   without a picture looks the same open as in the grid; the player's black
+   shows only with video. */
+.video-signal {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  background: var(--surface-3);
+  color: var(--ink-2);
+  font-size: clamp(16px, 1.6vw, 22px);
+  pointer-events: none;
+}
+
+/* No black rim at the rounded corners around the note. */
+.camcard.expanded .thumb:has(.video-signal:not([hidden])) {
+  background: var(--surface-3);
+}
+
+.video-signal-icon {
+  margin-bottom: 4px;
+  fill: none;
+  stroke: currentcolor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  opacity: 0.7;
+}
+
+/* Full --ink-2, for 4.5:1 contrast at this size. */
+.video-signal span {
+  font-size: 13px;
+  font-weight: 400;
+}
+
+.video-signal[hidden] {
+  display: none;
+}
+
+/* The camera's zones and lines over its live video, as in an
+   anomaly's video. The card is the containing block, and the layer takes
+   the video's grid area, so it covers the video exactly and lets every
+   click through. The open card is positioned for it (see above). */
+.live-places {
+  position: absolute;
+  inset: 0;
+  grid-area: thumb;
+  width: 100%;
+  height: 100%;
+  border-radius: var(--radius-l);
+  pointer-events: none;
+}
+
+.live-places[hidden] {
+  display: none;
+}
+
+/* Not over the note while there is no picture: the layer lies
+   above it and would stay drawn over "No signal". */
+.camcard:has(.video-signal:not([hidden])) .live-places {
+  display: none;
+}
+
+/* The open camera's name and actions above its video, on one row that
+   wraps: when the name and actions do not fit side by side, the actions
+   move to a row of their own instead of covering the name. */
+.cam-head {
+  display: flex;
+  flex-wrap: wrap;
+  grid-area: body;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 10px 16px;
+  min-width: 0;
+  padding-bottom: 18px;
+}
+
+/* The open camera's name above its video, as a zone camera's title. */
+.camcard.expanded .cc-body {
+  flex: 1 1 auto;
+  width: auto;
+  min-width: 0;
+  padding: 0;
+  cursor: default;
+}
+
+.camcard.expanded .cc-body > span:first-child {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 8px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.camcard.expanded .cc-body b,
+.zone-camera-detail > h3 {
+  font-size: clamp(24px, 2.4vw, 30px);
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+}
+
+.camcard.expanded .cc-body em {
+  font-family: var(--display);
+  font-size: clamp(20px, 2vw, 25px);
+  font-weight: 700;
+}
+
+.camcard.expanded .cc-body em::before {
+  content: "/ ";
+}
+
+/* Just above the open camera's video, at its right edge: its status and
+   "Zones & lines →", on the row of its name, or under it when they do not
+   fit beside it. The status in the title is then left out. */
+.cam-actions {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex: 0 1 auto;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-left: auto;
+}
+
+.camcard.expanded .cc-body .badge {
+  display: none;
+}
+
+/* The open camera's Zoom and focus controls (T1-21): a panel under the
+   actions above the video, in the dashboard's own style rather than the
+   camera's web interface. */
+.cam-actions .control[aria-expanded="true"] {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+.optics-panel {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  z-index: 5;
+  display: grid;
+  gap: 14px;
+  width: min(340px, calc(100vw - 32px));
+  padding: 16px 18px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+  box-shadow: 0 12px 32px var(--shadow);
+}
+
+.optics-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.optics-status {
+  color: var(--ink-3);
+  font-size: 12.5px;
+  font-weight: 600;
+}
+
+.optics-status.busy {
+  color: var(--accent);
+}
+
+.optics-status.ok {
+  color: var(--ok);
+}
+
+.optics-status.error {
+  color: var(--high-fill);
+}
+
+.optics-reason {
+  margin: 0;
+  color: var(--ink-3);
+  font-size: 13px;
+}
+
+.optics-control {
+  display: grid;
+  gap: 6px;
+}
+
+.optics-control label {
+  font-weight: 700;
+}
+
+.optics-slider {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 76px;
+  align-items: center;
+  gap: 12px;
+}
+
+.optics-slider input[type="range"] {
+  width: 100%;
+  accent-color: var(--accent);
+}
+
+.optics-value {
+  width: 100%;
+  min-height: 34px;
+  padding: 4px 8px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-s);
+  background: var(--surface);
+  color: inherit;
+  font: inherit;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+.optics-ends {
+  display: flex;
+  justify-content: space-between;
+  margin-right: 88px;
+  color: var(--ink-3);
+  font-size: 12px;
+}
+
+.optics-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.optics-confirm,
+.optics-check {
+  display: grid;
+  gap: 10px;
+  padding: 12px;
+  border-radius: var(--radius-s);
+  background: var(--accent-soft);
+}
+
+.optics-check {
+  background: var(--surface-2);
+}
+
+.optics-confirm .control.primary {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--surface);
+}
+
+.optics-confirm p,
+.optics-check p {
+  margin: 0;
+  font-size: 13px;
+}
+
+.zone-check-notice {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 14px;
+  margin: 8px 0;
+  padding: 10px 14px;
+  border: 1px solid var(--med-fill);
+  border-radius: var(--radius-s);
+  background: var(--surface);
+}
+
+.zone-check-notice[hidden] {
+  display: none;
+}
+
+.zone-check-notice p {
+  flex: 1 1 260px;
+  margin: 0;
+}
+
+.zone-check-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  flex: 1 1 100%;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* The open camera's live anomalies (T3-28), as tall as its video: size
+   containment keeps a long list from making the row taller, so it
+   scrolls instead. */
+.live-anomalies {
+  grid-area: live;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-height: 0;
+  margin-left: 16px;
+  padding: 16px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-l);
+  background: var(--surface);
+  contain: size;
+}
+
+/* The heading, with "See all in Event log" at its right; the link
+   wraps under it when the box is narrow. */
+.live-anomalies-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.live-anomalies-head > b {
+  font-family: var(--display);
+  font-size: 17px;
+  font-weight: 800;
+  color: var(--ink);
+}
+
+/* A quiet text link in the page's own ink, so it fits beside the heading
+   in the 320 px column; a pill would wrap under it. */
+.live-anomalies-head .linkish {
+  color: var(--ink-2);
+  font-size: 12.5px;
+  white-space: nowrap;
+}
+
+.live-anomalies-head .linkish:hover {
+  color: var(--ink);
+}
+
+.live-anomaly-slot {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+}
+
+.live-note {
+  margin: 0 0 8px;
+  color: var(--ink-2);
+  font-size: 13px;
+}
+
+.live-list {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.card.live-card {
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: 10px;
+  padding: 8px 10px 8px 14px;
+}
+
+.live-card .what {
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+.health-slot {
+  grid-area: health;
+  margin-top: 20px;
+}
+
+/* The open camera's image health: now, and the last 30 days. */
+.health-panel {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 16px;
+  cursor: default;
+}
+
+.health-panel > div {
+  padding: 16px 18px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-l);
+  background: var(--surface);
+}
+
+.health-panel h3 {
+  margin: 0 0 10px;
+  font-family: var(--display);
+  font-size: 15px;
+  font-weight: 800;
+}
+
+.health-panel .health-note {
+  margin-bottom: 8px;
+}
+
+.health-status li {
+  display: grid;
+  grid-template-columns: 22px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 0;
+  border-top: 1px solid var(--line);
+  font-size: 13px;
+}
+
+.health-status li:first-child {
+  border-top: 0;
+}
+
+.health-dot {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 800;
+}
+
+.health-status [data-status="ok"] .health-dot {
+  background: var(--ok-bg);
+  color: var(--ok);
+}
+
+.health-status [data-status="active"] .health-dot {
+  background: var(--warn-bg);
+  color: var(--warn);
+}
+
+.health-status [data-status="unknown"] .health-dot {
+  background: var(--surface-2);
+  color: var(--ink-3);
+}
+
+.health-text {
+  font-size: 12.5px;
+  font-weight: 700;
+}
+
+.health-status [data-status="ok"] .health-text {
+  color: var(--ok);
+}
+
+.health-status [data-status="active"] .health-type,
+.health-status [data-status="active"] .health-text {
+  color: var(--warn);
+}
+
+.health-status [data-status="unknown"] .health-text {
+  color: var(--ink-3);
+}
+
+.health-log {
+  max-height: 280px;
+  overflow-y: auto;
+}
+
+.health-log .health-period {
+  padding-inline: 0;
+}
+
+.health-log li:last-child .health-period {
+  border-bottom: 0;
+}
+
+/* No video or snapshot: the camera is offline or has no image. */
+.camera-placeholder {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  background: var(--surface-3);
+  color: var(--ink-2);
+  font-weight: 700;
+}
+
+/* A camera without a picture, with the icon of the open camera's player,
+   so the two look the same. */
+.camera-placeholder:has(.video-signal-icon) {
+  flex-direction: column;
+  gap: 6px;
+}
+
+.thumb img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+  border: 0;
+}
+
+.thumb img[hidden],
+.zone-camera-preview img[hidden] {
+  display: none;
+}
+
+/* ---------- Narrow screens ---------- */
+@media (max-width: 900px) {
+  /* The actions get their own row under the camera's name, so the name
+     stays readable with Zoom and focus among them (T1-21). */
+  .camcard.expanded {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas:
+      "body"
+      "thumb"
+      "live"
+      "health";
+  }
+
+  .cam-head {
+    flex-direction: column;
+    align-items: stretch;
+    padding-bottom: 14px;
+  }
+
+  .cam-actions {
+    margin-left: 0;
+  }
+
+  .optics-panel {
+    right: auto;
+    left: 0;
+  }
+
+  .live-anomalies {
+    max-height: 420px;
+    margin: 16px 0;
+    contain: none;
+  }
+
+  .health-panel {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .cams:has(> :nth-child(3)),
+  .zone-camera-grid:has(> :nth-child(3)) {
+    --cols: 2;
+  }
+}
+
+@media (max-width: 600px) {
+  .cams,
+  .zone-camera-grid,
+  .cams:has(> :nth-child(3)),
+  .zone-camera-grid:has(> :nth-child(3)),
+  .cams:has(> :nth-child(9)),
+  .zone-camera-grid:has(> :nth-child(9)) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

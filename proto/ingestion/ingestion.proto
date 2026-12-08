@@ -1,0 +1,200 @@
+syntax = "proto3";
+package ingestion;
+option go_package = "gitlab.liu.se/tddc88-2026/company2/proto/ingestion;ingestion";
+
+service IngestionService {
+  rpc SendTrackObservation(TrackObservation) returns (TrackObservationResponse);
+  rpc StreamVideo(stream VideoChunk) returns (StreamVideoResponse);
+  // Sends the full image health state of one camera. Ingestion calls it
+  // on every change and every 10 seconds, so Part 1 can tell a camera it
+  // no longer hears from.
+  rpc SendCameraHealth(CameraHealth) returns (CameraHealthResponse);
+  // Sends one sound of one camera whose sound pressure level went above
+  // the camera's upper threshold. Ingestion calls it once per sound: when
+  // the level has stayed below the threshold for the merge time, or when
+  // the sound has reached the maximum length (T1-20).
+  rpc SendSoundLevel(SoundLevel) returns (SoundLevelResponse);
+  // Follows the zoom and focus that Part 3 wants for the given cameras
+  // (T1-21, AD-18). Part 1 cannot connect to the edge, so ingestion opens
+  // this stream when it starts and again 5 seconds after it breaks. Part 1
+  // sends the desired optics of each of these cameras that it has first,
+  // and then a camera's desired optics again each time they change.
+  rpc WatchCameraOptics(WatchCameraOpticsRequest) returns (stream DesiredCameraOptics);
+  // Sends the actual zoom and focus of one camera. Ingestion calls it on
+  // every change and every 10 seconds, so Part 1 can tell a camera it no
+  // longer hears from.
+  rpc SendCameraOptics(CameraOptics) returns (CameraOpticsResponse);
+}
+
+// CameraHealth is the AXIS Image Health Analytics state of one camera.
+message CameraHealth {
+  // The camera UUID, the same as TrackObservation.camera_id.
+  string camera_id = 1;
+  // False while ingestion cannot read the camera's image health, for
+  // example because the camera or its application is not reachable.
+  // conditions is then empty.
+  bool available = 2;
+  // One entry per type: block, redirect, blur, underexposure and
+  // unsuitability.
+  repeated HealthCondition conditions = 3;
+}
+
+message HealthCondition {
+  string type = 1;
+  bool active = 2;
+  // Camera time, RFC 3339 in UTC, when the type last changed.
+  string changed_at = 3;
+}
+
+message CameraHealthResponse {
+  bool success = 1;
+  string message = 2;
+}
+
+message TrackObservation {
+  string channel_id = 1;
+  string timestamp = 2;
+  repeated Detection detections = 3;
+  repeated TrackEvent track_events = 4;
+  // UUID of the camera the observation came from. Channel IDs are only
+  // unique per camera, so this tells cameras on the same channel apart.
+  // Empty when the sender predates this field.
+  string camera_id = 5;
+}
+
+message Detection {
+  string object_track_id = 1;
+  string class_type = 2;
+  float class_score = 3;
+  float bounding_box_top = 4;
+  float bounding_box_bottom = 5;
+  float bounding_box_left = 6;
+  float bounding_box_right = 7;
+  bool carries_bag = 8;
+}
+
+message TrackEvent {
+  string object_track_id = 1;
+  string event_type = 2;
+}
+
+message TrackObservationResponse {
+  bool success = 1;
+  string message = 2;
+}
+
+message VideoChunk {
+  string camera_id = 1;
+  int64 timestamp_ms = 2;
+  bytes payload = 3;
+  int64 sequence_number = 4;
+  string codec = 5;
+}
+
+message StreamVideoResponse {
+  bool success = 1;
+  string message = 2;
+  int64 chunks_received = 3;
+}
+
+// SoundLevel is one sound above the upper threshold of a camera's AXIS
+// Sound Pressure Level detection. Periods above the threshold that are
+// less than the merge time apart are one sound.
+message SoundLevel {
+  // The camera UUID, the same as TrackObservation.camera_id.
+  string camera_id = 1;
+  // The camera's audio input, for example "AudioDevice0Input0".
+  string audio_source = 2;
+  // Camera time, RFC 3339 in UTC, when the sound started: when the level
+  // first went above the threshold, or, for a sound that continues one
+  // that reached the maximum length, the time that one was split.
+  string started_at = 3;
+  // Seconds from started_at until the level last fell below the
+  // threshold, or until the maximum length was reached.
+  double duration_seconds = 4;
+  // Highest A-weighted level of the sound in dBA. The camera reports it
+  // each time the level falls below the threshold, so it is unset when
+  // the sound reached the maximum length before that happened.
+  optional double max_level_dba = 5;
+  // True when the sound was sent because it reached the maximum length;
+  // false when it ended.
+  bool reached_max_length = 6;
+}
+
+message SoundLevelResponse {
+  bool success = 1;
+  string message = 2;
+}
+
+// WatchCameraOpticsRequest names the cameras whose zoom and focus
+// ingestion follows.
+message WatchCameraOpticsRequest {
+  // Camera UUIDs, the same as TrackObservation.camera_id.
+  repeated string camera_ids = 1;
+}
+
+// FocusRequest is a one-off focus action asked for from the dashboard.
+enum FocusRequest {
+  FOCUS_REQUEST_UNSPECIFIED = 0;
+  // Run the camera's autofocus.
+  FOCUS_REQUEST_AUTOFOCUS = 1;
+  // Reset the camera's focus, then run its autofocus.
+  FOCUS_REQUEST_RESET = 2;
+}
+
+// DesiredCameraOptics is the zoom and focus Part 3 wants for one camera,
+// always in full, so receiving it twice does no harm.
+message DesiredCameraOptics {
+  // The camera UUID, the same as TrackObservation.camera_id.
+  string camera_id = 1;
+  // Optical magnification, from 1.0 to the camera's maximum. Unset when
+  // the zoom has not been set from the dashboard; the camera's zoom is then
+  // left as it is. Ingestion zooms only when the camera's magnification
+  // differs, and runs the camera's autofocus after a zoom.
+  optional double magnification = 2;
+  // Manual focus position, from 0 (near) to 1 (far). Unset when the focus
+  // is left to the camera's autofocus.
+  optional double focus_position = 3;
+  // The latest focus action asked for and its number. The number grows
+  // with every action, so the same state received again does not repeat
+  // it. 0 and FOCUS_REQUEST_UNSPECIFIED when none has been asked for.
+  int64 focus_request_id = 4;
+  FocusRequest focus_request = 5;
+  // Unix milliseconds of the newest change of the desired optics; it grows
+  // with every change. Ingestion reports the version it has applied.
+  int64 version = 6;
+}
+
+// CameraOptics is the actual zoom and focus of one camera, as the camera
+// reports them.
+message CameraOptics {
+  // The camera UUID, the same as TrackObservation.camera_id.
+  string camera_id = 1;
+  // False while ingestion cannot read the camera's optics, for example
+  // because the camera is not reachable. The optional values are then
+  // unset.
+  bool available = 2;
+  // False for a camera without a zoom lens; it gets no zoom or focus.
+  bool zoom_supported = 3;
+  // Current optical magnification, from 1.0 to max_magnification.
+  optional double magnification = 4;
+  optional double max_magnification = 5;
+  // Current focus position, from 0 (near) to 1 (far).
+  optional double focus_position = 6;
+  bool zoom_moving = 7;
+  bool focus_moving = 8;
+  // The DesiredCameraOptics.version ingestion last applied, and the
+  // number of the focus action it last carried out; 0 for none.
+  int64 applied_version = 9;
+  int64 done_focus_request_id = 10;
+  // Why the camera could not apply the latest change, for example its
+  // Optics Control error; empty when it did.
+  string error = 11;
+  // Time, RFC 3339 in UTC, when ingestion read these values.
+  string observed_at = 12;
+}
+
+message CameraOpticsResponse {
+  bool success = 1;
+  string message = 2;
+}

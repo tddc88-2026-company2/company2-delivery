@@ -1,0 +1,218 @@
+/* ---------- Threshold panel (T3-24) ---------- */
+.threshold-panel {
+  width: clamp(420px, 36vw, 560px);
+}
+
+.threshold-panel .facts th {
+  width: 32%;
+  padding: 6px 14px 6px 0;
+  font-size: 11px;
+}
+
+.threshold-panel .facts td {
+  padding: 6px 0;
+}
+
+/* P95 and P99 as two large numbers. */
+.threshold-stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 10px;
+}
+
+.threshold-stats div {
+  display: grid;
+  gap: 2px;
+  padding: 12px 14px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--bg);
+}
+
+.threshold-stats span {
+  color: var(--ink-3);
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.threshold-stats b {
+  font-family: var(--display);
+  font-size: 22px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+
+.threshold-now {
+  margin: 0;
+  color: var(--ink-2);
+  font-weight: 600;
+}
+
+.threshold-choices {
+  display: grid;
+  gap: 8px;
+}
+
+/* One card per choice; Flag's also holds the severity while chosen. */
+.threshold-choice {
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+
+.threshold-choice:has(.threshold-choice-head input:checked) {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+
+.threshold-choice-head {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 10px;
+  padding: 11px 14px;
+  cursor: pointer;
+}
+
+.threshold-choice-head input {
+  margin: 0;
+  accent-color: var(--accent);
+}
+
+.threshold-choice-head span {
+  font-weight: 700;
+}
+
+.threshold-choice-head small {
+  color: var(--ink-2);
+  font-size: 12.5px;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Severity: Low, Medium or High in a row, the chosen one colored as its
+   pill. Inside the Flag card it lines up under the card's text. */
+.threshold-severity {
+  min-width: 0;
+  margin: 0;
+  padding: 0 14px 13px 38px;
+  border: 0;
+}
+
+.threshold-severity legend {
+  float: left;
+  width: 100%;
+  margin: 0 0 7px;
+  padding: 0;
+  color: var(--ink-2);
+  font-size: 12.5px;
+  font-weight: 600;
+}
+
+.severity-options {
+  clear: both;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 2px;
+  padding: 3px;
+  border: 1px solid var(--line-strong);
+  border-radius: 999px;
+  background: var(--bg);
+}
+
+.severity-option {
+  position: relative;
+  display: flex;
+  justify-content: center;
+  padding: 6px 12px;
+  border-radius: 999px;
+  color: var(--ink-2);
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  transition:
+    background 0.15s,
+    color 0.15s;
+}
+
+/* The radio stays focusable for the keyboard, but is not seen. */
+.severity-option input {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.severity-option:hover {
+  color: var(--ink);
+}
+
+.severity-option:has(input:focus-visible) {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+
+/* The pill's own colors, with a ring in its color, which the dark
+   theme's dim pill background needs to stand out on the track. */
+.severity-option:has(input:checked) {
+  box-shadow: inset 0 0 0 1px currentColor;
+}
+
+.severity-option.low:has(input:checked) {
+  color: var(--low);
+  background: var(--low-bg);
+}
+
+.severity-option.medium:has(input:checked) {
+  color: var(--med);
+  background: var(--med-bg);
+}
+
+.severity-option.high:has(input:checked) {
+  color: var(--high);
+  background: var(--high-bg);
+}
+
+.threshold-error,
+.threshold-confirm,
+.threshold-note {
+  margin: 0;
+  font-size: 13px;
+}
+
+.threshold-error {
+  color: var(--high);
+  font-weight: 600;
+}
+
+.threshold-confirm {
+  padding: 10px 12px;
+  border-radius: var(--radius-s);
+  background: var(--med-bg);
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.threshold-note {
+  color: var(--ink-3);
+}
+
+.threshold-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.threshold-actions .threshold-primary {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--accent-ink);
+}
+
+.threshold-actions .threshold-primary:not([disabled]):hover {
+  border-color: var(--accent);
+  background: var(--accent);
+  filter: brightness(1.08);
+}

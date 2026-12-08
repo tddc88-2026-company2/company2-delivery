@@ -1,0 +1,398 @@
+/* ---------- Detail panel: one anomaly, from any list ---------- */
+.scrim {
+  position: fixed;
+  inset: 0;
+  z-index: 10;
+  background: var(--scrim);
+}
+
+.panel {
+  position: fixed;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 11;
+  display: flex;
+  flex-direction: column;
+  width: clamp(480px, 46vw, 900px);
+  max-width: 100%;
+  border-left: 1px solid var(--line);
+  background: var(--surface);
+  box-shadow: -18px 0 40px var(--shadow);
+}
+
+.panel-head {
+  padding: 20px 24px 16px;
+  border-bottom: 1px solid var(--line);
+}
+
+.panel-head .toprow {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.panel-head h2 {
+  margin: 0 0 6px;
+  font-family: var(--display);
+  font-size: 24px;
+  font-weight: 800;
+  line-height: 1.15;
+  letter-spacing: -0.015em;
+}
+
+/* The title with the star that saves its anomaly. */
+.panel-head .detail-title {
+  display: flex;
+  align-items: flex-start;
+  gap: 4px;
+}
+
+/* Only holds the star, which lines up with the title as if it held none. */
+#detailSave {
+  display: contents;
+}
+
+.panel-head .detail-title .star {
+  flex: none;
+  margin-top: -4px;
+}
+
+/* The star's failure message at the foot of the panel, not the page. */
+.panel > .star-error {
+  position: absolute;
+}
+
+/* The severity pill beside the title, as on the anomaly's card. */
+#detailSeverity {
+  display: contents;
+}
+
+.panel-head .detail-title .pill {
+  flex: none;
+  margin-top: 4px;
+}
+
+.panel-head .meta {
+  color: var(--ink-2);
+  font-size: 13px;
+}
+
+.panel-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-left: auto;
+}
+
+.detail-normal-error {
+  margin: 4px 0 0;
+  color: var(--high);
+  font-size: 13px;
+}
+
+.detail-normal-error:empty {
+  display: none;
+}
+
+.panel-body {
+  padding: 20px 24px 36px;
+  overflow-y: auto;
+}
+
+.panel-body .snapshot {
+  /* Holds the layer of markings over the video. */
+  position: relative;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  border-radius: 14px;
+}
+
+.anomaly-video-player {
+  display: block;
+  width: 100%;
+  height: 100%;
+  background: #000;
+}
+
+/* Markings over the video (T3-34). The layer covers the video exactly and
+   lets every click through to the player's controls. */
+.video-markings {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.video-markings-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
+  margin-top: 10px;
+}
+
+.video-markings-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 14px;
+  margin: 0;
+  padding: 0;
+  color: var(--ink-2);
+  font-size: 13px;
+  list-style: none;
+}
+
+.video-markings-legend li {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.video-marking-swatch {
+  width: 14px;
+  height: 14px;
+  border: 1px solid var(--line-strong);
+  border-radius: 4px;
+}
+
+.block {
+  display: grid;
+  gap: 10px;
+  margin-top: 24px;
+}
+
+.block > h3 {
+  margin: 0;
+  color: var(--ink-3);
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+}
+
+.lede {
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.5;
+}
+
+/* The observed value as a bar with a line at the threshold. */
+.compare {
+  display: grid;
+  gap: 10px;
+  padding: 14px;
+  border-radius: var(--radius);
+  background: var(--surface-2);
+}
+
+.compare-track {
+  position: relative;
+  height: 8px;
+  border-radius: 999px;
+  background: var(--surface-3);
+}
+
+/* The observed value up to the threshold, and the part of it past it. */
+.compare-value,
+.compare-over {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+}
+
+.compare-value {
+  left: 0;
+  border-radius: 999px;
+  background: var(--ok);
+  opacity: 0.55;
+}
+
+.compare.above .compare-value {
+  border-radius: 999px 0 0 999px;
+}
+
+.compare-over {
+  border-radius: 0 999px 999px 0;
+  background: var(--high-fill);
+}
+
+/* The threshold, and dashed the usual maximum beside a user's own. */
+.compare-mark {
+  position: absolute;
+  top: -4px;
+  width: 3px;
+  height: 16px;
+  margin-left: -1.5px;
+  border-radius: 2px;
+  background: var(--high-fill);
+}
+
+.compare-mark.learned {
+  width: 0;
+  margin-left: -1px;
+  border-left: 2px dashed var(--ink-3);
+  border-radius: 0;
+  background: none;
+}
+
+/* The key under the bar, always in the same place: a piece of the bar
+   or of a line, before its name and value. */
+.compare-key {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+  margin: 0;
+  padding: 0;
+  color: var(--ink-2);
+  font-size: 12px;
+  list-style: none;
+}
+
+.compare-key li {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+}
+
+.compare-key li::before {
+  flex: none;
+  height: 11px;
+  content: "";
+}
+
+.compare-key .observed {
+  color: var(--ink);
+}
+
+.compare-key .observed::before {
+  width: 12px;
+  height: 6px;
+  border-radius: 999px;
+  background: var(--ok);
+  opacity: 0.55;
+}
+
+.compare-key .threshold::before {
+  border-left: 3px solid var(--high-fill);
+}
+
+.compare-key .learned::before {
+  border-left: 2px dashed var(--ink-3);
+}
+
+/* Notes */
+#detailNotes .note {
+  padding: 10px 12px;
+  border-radius: var(--radius);
+  background: var(--surface-2);
+}
+
+#detailNotes .note + .note {
+  margin-top: 6px;
+}
+
+#detailNotes .note p {
+  margin: 0 0 3px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+#detailNotes .note .meta {
+  display: block;
+  color: var(--ink-3);
+  font-size: 11.5px;
+}
+
+#detailNoteForm {
+  display: grid;
+  gap: 8px;
+  margin-top: 6px;
+}
+
+#detailNoteForm label {
+  color: var(--ink-2);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+#detailNoteInput {
+  width: 100%;
+  min-height: 72px;
+  padding: 10px 12px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius);
+  background: var(--bg);
+  resize: vertical;
+}
+
+#detailNoteSubmit {
+  justify-self: end;
+  min-height: 36px;
+  padding: 7px 16px;
+  border: 1px solid var(--ink);
+  border-radius: 999px;
+  background: var(--ink);
+  color: var(--bg);
+  font-weight: 700;
+}
+
+#detailNoteSubmit[disabled] {
+  opacity: 0.4;
+}
+
+#detailNoteError {
+  margin: 0;
+  color: var(--high);
+  font-size: 12.5px;
+}
+
+/* "Show more detailed data" */
+.morebtn {
+  width: 100%;
+  padding: 10px 14px;
+  border: 1.5px dashed var(--line-strong);
+  border-radius: var(--radius);
+  background: none;
+  color: var(--ink-2);
+  font-weight: 600;
+}
+
+.morebtn:hover {
+  border-color: var(--ink-3);
+  color: var(--ink);
+}
+
+.raw {
+  padding: 8px 14px;
+  border-radius: var(--radius);
+  background: var(--surface-2);
+}
+
+.raw .facts td {
+  overflow-wrap: anywhere;
+}
+
+.raw .facts tr:last-child td {
+  border-bottom: 0;
+}
+
+.raw .facts td:first-child {
+  width: 42%;
+  color: var(--ink-3);
+}
+
+/* ---------- Narrow screens ---------- */
+@media (max-width: 900px) {
+  .panel {
+    width: 100%;
+  }
+}
+
+@media (max-width: 600px) {
+  .panel-head,
+  .panel-body {
+    padding-inline: 16px;
+  }
+}

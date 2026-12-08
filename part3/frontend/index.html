@@ -1,0 +1,1759 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Analytics Dashboard</title>
+    <link rel="icon" type="image/svg+xml" href="/img/favicon.svg" />
+    <!-- In this order: a later file wins a tie (README, Styling). -->
+    <link rel="stylesheet" href="css/tokens.css" />
+    <link rel="stylesheet" href="css/base.css" />
+    <link rel="stylesheet" href="css/start-page.css" />
+    <link rel="stylesheet" href="css/cameras.css" />
+    <link rel="stylesheet" href="css/event-log.css" />
+    <link rel="stylesheet" href="css/saved.css" />
+    <link rel="stylesheet" href="css/baselines.css" />
+    <link rel="stylesheet" href="css/threshold-panel.css" />
+    <link rel="stylesheet" href="css/detail-panel.css" />
+    <link rel="stylesheet" href="css/zones-lines.css" />
+    <link rel="stylesheet" href="css/developer.css" />
+    <link rel="stylesheet" href="css/statistics.css" />
+    <!-- Before the page is drawn: the stored light or dark theme. -->
+    <script src="js/theme-init.js"></script>
+  </head>
+
+  <body>
+    <div class="app">
+      <header class="appbar">
+        <!-- The application logo: it opens the start page. One image
+             per theme; css/base.css shows the one that fits. -->
+        <a class="brand" href="/startpage" data-view="anomalies">
+          <img
+            class="brand-logo brand-logo-light"
+            src="/img/logo-light.svg"
+            alt="Anomalytics"
+            width="157"
+            height="30"
+          />
+          <img
+            class="brand-logo brand-logo-dark"
+            src="/img/logo-dark.svg"
+            alt="Anomalytics"
+            width="157"
+            height="30"
+          />
+        </a>
+        <nav class="nav" aria-label="Views">
+          <!-- js/main.js switches views via data-view; js/router.js maps
+               each view to a URL. -->
+          <button type="button" data-view="anomalies" aria-current="true">
+            Start page
+          </button>
+          <button type="button" data-view="saved">Saved</button>
+          <button type="button" data-view="cameras">Cameras</button>
+          <button type="button" data-view="eventLog">Event log</button>
+          <button type="button" data-view="statistics">Statistics</button>
+          <button type="button" data-view="baselines">Baselines</button>
+          <!-- Staging only: js/developer.js shows it when the developer
+               receiver answers. -->
+          <button type="button" data-view="developer" hidden>Developer</button>
+        </nav>
+        <div class="appbar-tools">
+          <!-- Light or dark theme. js/theme.js marks the one
+               in use; until one is chosen, the computer's theme is used. -->
+          <div
+            class="theme-switch"
+            id="themeControl"
+            role="group"
+            aria-label="Theme"
+          >
+            <button
+              type="button"
+              data-theme-choice="light"
+              aria-pressed="false"
+              title="Light theme"
+            >
+              <svg
+                viewBox="0 0 24 24"
+                width="16"
+                height="16"
+                aria-hidden="true"
+              >
+                <path
+                  d="M12 7a5 5 0 1 1 0 10 5 5 0 0 1 0-10zM11 1h2v3h-2zm0 19h2v3h-2zM1 11h3v2H1zm19 0h3v2h-3zM4.2 5.6l1.4-1.4 2.1 2.1-1.4 1.4zm12.1 12.1 1.4-1.4 2.1 2.1-1.4 1.4zM4.2 18.4l2.1-2.1 1.4 1.4-2.1 2.1zM16.3 6.3l2.1-2.1 1.4 1.4-2.1 2.1z"
+                />
+              </svg>
+              <span class="visually-hidden">Light</span>
+            </button>
+            <button
+              type="button"
+              data-theme-choice="dark"
+              aria-pressed="false"
+              title="Dark theme"
+            >
+              <svg
+                viewBox="0 0 24 24"
+                width="16"
+                height="16"
+                aria-hidden="true"
+              >
+                <path
+                  d="M14.5 2.2a9.5 9.5 0 1 0 7.3 13.6A8 8 0 0 1 14.5 2.2z"
+                />
+              </svg>
+              <span class="visually-hidden">Dark</span>
+            </button>
+          </div>
+          <!-- Camera image health (T1-19), left of the online cameras count.
+             js/health-header.js fills the list and the unseen count. The
+             bell is the header's one image-problem button. -->
+          <div class="health-tools">
+            <div class="health-menu">
+              <button
+                type="button"
+                class="health-button"
+                id="healthBell"
+                aria-label="Image health notifications"
+                aria-haspopup="true"
+                aria-expanded="false"
+                aria-controls="healthNotifications"
+              >
+                <svg
+                  viewBox="0 0 24 24"
+                  width="18"
+                  height="18"
+                  aria-hidden="true"
+                >
+                  <path
+                    d="M12 22a2 2 0 0 0 2-2h-4a2 2 0 0 0 2 2zm6-6v-5a6 6 0 0 0-5-5.9V4a1 1 0 0 0-2 0v1.1A6 6 0 0 0 6 11v5l-2 2v1h16v-1z"
+                  />
+                </svg>
+                <span class="health-count" id="healthBellCount" hidden>0</span>
+              </button>
+              <div class="health-popover" id="healthNotifications" hidden>
+                <div class="health-popover-head">
+                  <h2>Image problems</h2>
+                  <!-- js/health-header.js shows it while periods are unseen. -->
+                  <button
+                    type="button"
+                    class="health-mark-all"
+                    id="healthMarkAll"
+                    hidden
+                  >
+                    Mark all as seen
+                  </button>
+                </div>
+                <p
+                  class="health-note health-error"
+                  id="healthMarkAllError"
+                  role="alert"
+                  hidden
+                ></p>
+                <ul class="health-list" id="healthNotificationList"></ul>
+              </div>
+            </div>
+          </div>
+          <!-- Online cameras / all cameras, in every view. It opens the
+             Cameras page. js/live-status.js sets data-state, the
+             label and the link's name; "Go to Cameras" names it until then. -->
+          <a
+            class="live"
+            id="liveStatus"
+            href="/cameras"
+            data-view="cameras"
+            aria-label="Go to Cameras"
+          >
+            <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true">
+              <path
+                d="M3 7h11a1 1 0 0 1 1 1v8a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V8a1 1 0 0 1 1-1zm13 4 5-3v8l-5-3z"
+              />
+            </svg>
+            <span class="live-label" role="status"></span>
+          </a>
+        </div>
+      </header>
+
+      <!-- Cameras view: shown when the Cameras nav button is clicked.
+           js/main.js enlarges a .camcard when it is clicked.
+           The camera grid is populated dynamically by js/cameras.js from /cameras API. -->
+      <section
+        id="camerasView"
+        class="section cameras"
+        aria-labelledby="camerasTitle"
+        hidden
+      >
+        <h2 id="camerasTitle">Cameras</h2>
+        <div class="backlink" id="camBack" hidden>
+          <button type="button" class="linkish">← All cameras</button>
+        </div>
+        <div class="cams" id="camGrid"></div>
+      </section>
+
+      <!-- Zones & lines: overview of available cameras. -->
+      <section
+        id="zonesLinesView"
+        class="section zones-lines-page"
+        aria-labelledby="zonesLinesTitle"
+        hidden
+      >
+        <h2 id="zonesLinesTitle">Zones &amp; lines</h2>
+        <div
+          id="zonesLinesGrid"
+          class="zone-camera-grid"
+          aria-live="polite"
+        ></div>
+      </section>
+
+      <!-- Developer: cameras forwarded from developers' computers.
+           js/developer.js fills #developerRows every 5 seconds. -->
+      <section
+        id="developerView"
+        class="section developer-page"
+        aria-labelledby="developerTitle"
+        hidden
+      >
+        <h2 id="developerTitle">Developer cameras</h2>
+        <p>
+          Cameras connected to a developer's computer and forwarded to staging.
+          To connect one, follow the instructions in
+          <code>docs/processes/developer-camera.md</code> in the repository.
+        </p>
+        <p>
+          Its metadata goes through the normal processing. Its video goes to
+          Part 1, and the Cameras view plays it live from there. Its image
+          health, sound and zoom and focus reach the dashboard as from a camera
+          on ingestion. Stop ends the camera's sessions and the sender.
+        </p>
+        <div class="table-scroll" id="developerTable" hidden>
+          <table class="facts" aria-labelledby="developerTitle">
+            <thead>
+              <tr>
+                <th scope="col">Camera</th>
+                <th scope="col">Metadata</th>
+                <th scope="col">Video</th>
+                <th scope="col">Health, sound, zoom</th>
+                <th scope="col">
+                  <span class="visually-hidden">Actions</span>
+                </th>
+              </tr>
+            </thead>
+            <tbody id="developerRows"></tbody>
+          </table>
+        </div>
+        <div class="empty" id="developerEmpty" hidden>
+          <p>No developer camera is streaming.</p>
+          <small>Start the developer sender to add one.</small>
+        </div>
+        <div class="empty error" id="developerError" hidden>
+          <p>Could not load the developer sessions.</p>
+        </div>
+      </section>
+
+      <!-- Saved view: saved anomalies and saved normal events, newest first, 50 per page, with the Event log's filters and undo (T3-20). js/saved.js fills #savedList and shows the messages. -->
+      <div id="savedView" hidden>
+        <section class="section" aria-labelledby="savedTitle">
+          <h2 id="savedTitle">Saved</h2>
+          <section
+            id="savedFilters"
+            class="filters saved-filters event-log-filters"
+            aria-label="Filter saved anomalies and events"
+          >
+            <div
+              class="filter-group"
+              role="group"
+              aria-labelledby="savedFilterWhatTitle"
+            >
+              <h3 id="savedFilterWhatTitle">What to show</h3>
+              <div class="filter-row">
+                <label class="field">
+                  <span>Camera</span>
+                  <select class="control" id="savedCamera">
+                    <option value="">All cameras</option>
+                  </select>
+                </label>
+
+                <label class="field">
+                  <span>Zone</span>
+                  <select class="control" id="savedZone">
+                    <option value="">All zones</option>
+                  </select>
+                </label>
+
+                <label class="field">
+                  <span>Type</span>
+                  <select
+                    class="control"
+                    id="savedEventType"
+                    aria-describedby="savedAnomalyContext"
+                  >
+                    <option value="">All types</option>
+                  </select>
+                  <small class="meta" id="savedAnomalyContext" hidden></small>
+                </label>
+
+                <select id="savedAnomalyType" hidden>
+                  <option value="">All anomaly types</option>
+                </select>
+
+                <div class="field">
+                  <span id="savedEventsShownLabel">Events shown</span>
+                  <!-- As in the Event log. Pressed shows every saved item,
+                       anomalies and normal events (the default); not pressed
+                       only the saved anomalies. -->
+                  <button
+                    type="button"
+                    class="toggle"
+                    id="savedAllEvents"
+                    aria-pressed="true"
+                    aria-describedby="savedEventsShownLabel"
+                  >
+                    <span class="toggle-option" data-when="off">Anomalies</span>
+                    <span class="toggle-option" data-when="on">All events</span>
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <div
+              class="filter-group"
+              role="group"
+              aria-labelledby="savedFilterWhenTitle"
+            >
+              <h3 id="savedFilterWhenTitle">When <small>Local time</small></h3>
+              <!-- js/filter-controls.js: the calendars and time lists fill the
+                   hidden fields that js/saved.js reads. Each end is a date with
+                   an optional time, so the range can run across midnight. -->
+              <div class="filter-row">
+                <div class="field">
+                  <span id="savedStartDateLabel">Start date</span>
+                  <div
+                    class="date-select"
+                    data-date-for="savedStartDate"
+                    data-other="savedEndDate"
+                    data-empty="Any date"
+                  >
+                    <button
+                      type="button"
+                      class="control date-button"
+                      aria-expanded="false"
+                      aria-controls="savedStartDatePanel"
+                      aria-labelledby="savedStartDateLabel savedStartDateValue"
+                    >
+                      <span class="date-value" id="savedStartDateValue"
+                        >Any date</span
+                      >
+                    </button>
+                    <div
+                      class="date-panel"
+                      id="savedStartDatePanel"
+                      role="group"
+                      aria-label="Choose the start date"
+                      hidden
+                    ></div>
+                  </div>
+                  <input type="hidden" id="savedStartDate" />
+                </div>
+                <div class="field">
+                  <span id="savedStartTimeLabel">Start time</span>
+                  <div
+                    class="time-select"
+                    data-time-for="savedStartTime"
+                    data-date="savedStartDate"
+                    data-empty="Start of day"
+                  >
+                    <button
+                      type="button"
+                      class="control time-button"
+                      aria-expanded="false"
+                      aria-controls="savedStartTimePanel"
+                      aria-labelledby="savedStartTimeLabel savedStartTimeValue"
+                      disabled
+                    >
+                      <span class="time-value" id="savedStartTimeValue"
+                        >Start of day</span
+                      >
+                    </button>
+                    <div
+                      class="time-panel"
+                      id="savedStartTimePanel"
+                      hidden
+                    ></div>
+                  </div>
+                  <input type="hidden" id="savedStartTime" />
+                </div>
+              </div>
+              <div class="filter-row">
+                <div class="field">
+                  <span id="savedEndDateLabel">End date</span>
+                  <div
+                    class="date-select"
+                    data-date-for="savedEndDate"
+                    data-other="savedStartDate"
+                    data-end="true"
+                    data-empty="Any date"
+                  >
+                    <button
+                      type="button"
+                      class="control date-button"
+                      aria-expanded="false"
+                      aria-controls="savedEndDatePanel"
+                      aria-labelledby="savedEndDateLabel savedEndDateValue"
+                    >
+                      <span class="date-value" id="savedEndDateValue"
+                        >Any date</span
+                      >
+                    </button>
+                    <div
+                      class="date-panel"
+                      id="savedEndDatePanel"
+                      role="group"
+                      aria-label="Choose the end date"
+                      hidden
+                    ></div>
+                  </div>
+                  <input type="hidden" id="savedEndDate" />
+                </div>
+                <div class="field">
+                  <span id="savedEndTimeLabel">End time</span>
+                  <div
+                    class="time-select"
+                    data-time-for="savedEndTime"
+                    data-date="savedEndDate"
+                    data-end-of-day="true"
+                    data-empty="End of day"
+                  >
+                    <button
+                      type="button"
+                      class="control time-button"
+                      aria-expanded="false"
+                      aria-controls="savedEndTimePanel"
+                      aria-labelledby="savedEndTimeLabel savedEndTimeValue"
+                      disabled
+                    >
+                      <span class="time-value" id="savedEndTimeValue"
+                        >End of day</span
+                      >
+                    </button>
+                    <div class="time-panel" id="savedEndTimePanel" hidden></div>
+                  </div>
+                  <input type="hidden" id="savedEndTime" />
+                </div>
+              </div>
+            </div>
+            <p id="savedFilterValidation" role="alert" hidden></p>
+          </section>
+          <div class="section-actions">
+            <div class="list-head">
+              <!-- How many match and on how many pages, from js/saved.js. -->
+              <p class="found" id="savedFound" hidden></p>
+            </div>
+            <button type="button" class="control" id="savedClearFilters">
+              Clear all
+            </button>
+          </div>
+        </section>
+        <!-- T3-20: unsaving here can be undone for 5 seconds; one at a
+             time. js/saved.js shows it. -->
+        <div class="undo-toast" id="savedUndo" role="status" hidden>
+          <span id="savedUndoText">Removed from Saved.</span>
+          <button type="button" class="control" id="savedUndoButton">
+            Undo
+          </button>
+        </div>
+        <div class="cardhead" id="savedHead" hidden>
+          <span>Time</span>
+          <span>What was detected</span>
+          <span>Severity</span>
+        </div>
+        <div class="cardlist" id="savedList"></div>
+        <div class="empty" id="savedEmpty" hidden>
+          <p id="savedEmptyTitle">No saved anomalies or events.</p>
+        </div>
+        <div class="empty" id="savedNoMatches" hidden>
+          <p id="savedNoMatchesTitle">
+            No saved anomalies or events match the filters.
+          </p>
+          <small>Try removing one or more filters.</small>
+        </div>
+        <div class="empty error" id="savedError" hidden>
+          <p id="savedErrorText">Could not load saved anomalies and events.</p>
+          <button type="button" class="control" id="savedRetry">Retry</button>
+        </div>
+        <div class="section pager" id="savedPager" hidden>
+          <button type="button" class="control" id="savedPrev" disabled>
+            ‹ Previous
+          </button>
+          <!-- Read out as "Page 2 of 5"; the field below is what is seen. -->
+          <span class="visually-hidden" id="savedPageLabel" aria-live="polite"
+            >Page 1</span
+          >
+          <span class="page-picker">
+            <label for="savedPageInput">Page</label>
+            <input
+              class="control page-input"
+              type="text"
+              id="savedPageInput"
+              inputmode="numeric"
+              autocomplete="off"
+              size="4"
+              value="1"
+            />
+            <span id="savedPageTotal"></span>
+          </span>
+          <button type="button" class="control" id="savedNext" disabled>
+            Next ›
+          </button>
+        </div>
+      </div>
+
+      <!-- Event log view: all anomalies, newest first, 50 per page. js/event-log.js fills #eventLogRows and shows the messages.
+           It does not update live; Refresh, and opening the log, reload the current page. -->
+      <section
+        id="eventLogView"
+        class="section"
+        aria-labelledby="eventLogTitle"
+        hidden
+      >
+        <h2 id="eventLogTitle">Event log</h2>
+
+        <section
+          id="eventLogFilters"
+          class="filters event-log-filters"
+          aria-label="Filter anomaly log"
+        >
+          <div
+            class="filter-group"
+            role="group"
+            aria-labelledby="filterWhatTitle"
+          >
+            <h3 id="filterWhatTitle">What to show</h3>
+            <div class="filter-row">
+              <label class="field">
+                <span>Camera</span>
+                <select class="control" id="eventLogCamera">
+                  <option value="">All cameras</option>
+                </select>
+              </label>
+
+              <label class="field">
+                <span>Zone</span>
+                <select class="control" id="eventLogZone">
+                  <option value="">All zones</option>
+                </select>
+              </label>
+
+              <label class="field">
+                <span>Type</span>
+                <select
+                  class="control"
+                  id="eventLogEventType"
+                  aria-describedby="eventLogAnomalyContext"
+                >
+                  <option value="">All types</option>
+                </select>
+                <small class="meta" id="eventLogAnomalyContext" hidden></small>
+              </label>
+
+              <select id="eventLogAnomalyType" hidden>
+                <option value="">All anomaly types</option>
+              </select>
+
+              <div class="field">
+                <span id="eventsShownLabel">Events shown</span>
+                <!-- Pressed shows all events; not pressed only anomalies. -->
+                <button
+                  type="button"
+                  class="toggle"
+                  id="eventLogAllEvents"
+                  aria-pressed="false"
+                  aria-describedby="eventsShownLabel"
+                >
+                  <span class="toggle-option" data-when="off">Anomalies</span>
+                  <span class="toggle-option" data-when="on">All events</span>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <div
+            class="filter-group"
+            role="group"
+            aria-labelledby="filterWhenTitle"
+          >
+            <h3 id="filterWhenTitle">When <small>Local time</small></h3>
+            <!-- js/filter-controls.js: the calendars and time lists fill the
+                 hidden fields that js/event-log.js reads. Each end is a date with
+                 an optional time, so the range can run across midnight. -->
+            <div class="filter-row">
+              <div class="field">
+                <span id="startDateLabel">Start date</span>
+                <div
+                  class="date-select"
+                  data-date-for="eventLogStartDate"
+                  data-other="eventLogEndDate"
+                  data-empty="Any date"
+                >
+                  <button
+                    type="button"
+                    class="control date-button"
+                    aria-expanded="false"
+                    aria-controls="startDatePanel"
+                    aria-labelledby="startDateLabel startDateValue"
+                  >
+                    <span class="date-value" id="startDateValue">Any date</span>
+                  </button>
+                  <div
+                    class="date-panel"
+                    id="startDatePanel"
+                    role="group"
+                    aria-label="Choose the start date"
+                    hidden
+                  ></div>
+                </div>
+                <input type="hidden" id="eventLogStartDate" />
+              </div>
+              <div class="field">
+                <span id="startTimeLabel">Start time</span>
+                <div
+                  class="time-select"
+                  data-time-for="eventLogStartTime"
+                  data-date="eventLogStartDate"
+                  data-empty="Start of day"
+                >
+                  <button
+                    type="button"
+                    class="control time-button"
+                    aria-expanded="false"
+                    aria-controls="startTimePanel"
+                    aria-labelledby="startTimeLabel startTimeValue"
+                    disabled
+                  >
+                    <span class="time-value" id="startTimeValue"
+                      >Start of day</span
+                    >
+                  </button>
+                  <div class="time-panel" id="startTimePanel" hidden></div>
+                </div>
+                <input type="hidden" id="eventLogStartTime" />
+              </div>
+            </div>
+            <div class="filter-row">
+              <div class="field">
+                <span id="endDateLabel">End date</span>
+                <div
+                  class="date-select"
+                  data-date-for="eventLogEndDate"
+                  data-other="eventLogStartDate"
+                  data-end="true"
+                  data-empty="Any date"
+                >
+                  <button
+                    type="button"
+                    class="control date-button"
+                    aria-expanded="false"
+                    aria-controls="endDatePanel"
+                    aria-labelledby="endDateLabel endDateValue"
+                  >
+                    <span class="date-value" id="endDateValue">Any date</span>
+                  </button>
+                  <div
+                    class="date-panel"
+                    id="endDatePanel"
+                    role="group"
+                    aria-label="Choose the end date"
+                    hidden
+                  ></div>
+                </div>
+                <input type="hidden" id="eventLogEndDate" />
+              </div>
+              <div class="field">
+                <span id="endTimeLabel">End time</span>
+                <div
+                  class="time-select"
+                  data-time-for="eventLogEndTime"
+                  data-date="eventLogEndDate"
+                  data-end-of-day="true"
+                  data-empty="End of day"
+                >
+                  <button
+                    type="button"
+                    class="control time-button"
+                    aria-expanded="false"
+                    aria-controls="endTimePanel"
+                    aria-labelledby="endTimeLabel endTimeValue"
+                    disabled
+                  >
+                    <span class="time-value" id="endTimeValue">End of day</span>
+                  </button>
+                  <div class="time-panel" id="endTimePanel" hidden></div>
+                </div>
+                <input type="hidden" id="eventLogEndTime" />
+              </div>
+            </div>
+          </div>
+          <p id="eventLogFilterValidation" role="alert" hidden></p>
+        </section>
+
+        <div class="section-actions">
+          <div class="list-head">
+            <h3 id="eventLogListTitle">Anomalies</h3>
+            <!-- The total for the filters, from js/event-log.js. -->
+            <p class="found" id="eventLogFound" hidden></p>
+          </div>
+          <button type="button" class="control" id="eventLogClearFilters">
+            Clear all
+          </button>
+          <button type="button" class="control" id="eventLogRefresh">
+            Refresh
+          </button>
+        </div>
+        <!-- Grouped per hour with the start page's cards. -->
+        <section id="eventLogTable" aria-labelledby="eventLogListTitle">
+          <div class="day-list" id="eventLogRows"></div>
+        </section>
+        <div class="empty" id="eventLogEmpty" hidden>
+          <p id="eventLogEmptyTitle">No anomalies found.</p>
+          <small id="eventLogEmptyHint">
+            Nothing unusual has been detected by the cameras yet.</small
+          >
+        </div>
+
+        <div class="empty" id="eventLogNoMatches" hidden>
+          <p id="eventLogNoMatchesTitle">No anomalies match the filters.</p>
+          <small>Try removing one or more filters.</small>
+        </div>
+
+        <div class="empty error" id="eventLogError" hidden>
+          <p id="eventLogErrorText">Could not load anomalies.</p>
+          <button type="button" class="control" id="eventLogRetry">
+            Retry
+          </button>
+        </div>
+        <div class="pager" id="eventLogPager">
+          <button type="button" class="control" id="eventLogPrev" disabled>
+            ‹ Previous
+          </button>
+          <!-- Read out as "Page 2 of 5"; the field below is what is seen. -->
+          <span
+            class="visually-hidden"
+            id="eventLogPageLabel"
+            aria-live="polite"
+            >Page 1</span
+          >
+          <span class="page-picker">
+            <label for="eventLogPageInput">Page</label>
+            <input
+              class="control page-input"
+              type="text"
+              id="eventLogPageInput"
+              inputmode="numeric"
+              autocomplete="off"
+              size="4"
+              value="1"
+            />
+            <span id="eventLogPageTotal"></span>
+          </span>
+          <button type="button" class="control" id="eventLogNext" disabled>
+            Next ›
+          </button>
+        </div>
+      </section>
+
+      <!-- Statistics view (T3-35): what happened across time, cameras,
+           zones, object types and event types. js/statistics.js fetches
+           GET /statistics and fills the parts; a click in one part filters
+           the others. The period, filters and measure are in the URL. -->
+      <section
+        id="statisticsView"
+        class="section stats"
+        aria-labelledby="statisticsTitle"
+        hidden
+      >
+        <h2 id="statisticsTitle">Statistics</h2>
+
+        <!-- 1. Period, filters, measure, and a chip per chosen filter. -->
+        <div class="stats-card stats-filters">
+          <div class="stats-filter-row">
+            <div
+              class="stats-switch"
+              id="statsPeriod"
+              role="group"
+              aria-label="Period"
+            >
+              <button type="button" data-days="1" aria-pressed="false">
+                Today
+              </button>
+              <button type="button" data-days="7" aria-pressed="false">
+                7 days
+              </button>
+              <button type="button" data-days="30" aria-pressed="false">
+                30 days
+              </button>
+              <button type="button" data-days="90" aria-pressed="false">
+                90 days
+              </button>
+            </div>
+            <label class="field stats-field">
+              <span class="visually-hidden">Camera</span>
+              <select class="control" id="statsCamera" data-filter="camera">
+                <option value="">All cameras</option>
+              </select>
+            </label>
+            <label class="field stats-field">
+              <span class="visually-hidden">Zone</span>
+              <select class="control" id="statsZone" data-filter="zone">
+                <option value="">All zones</option>
+              </select>
+            </label>
+            <label class="field stats-field">
+              <span class="visually-hidden">Object type</span>
+              <select class="control" id="statsObject" data-filter="object">
+                <option value="">All object types</option>
+              </select>
+            </label>
+            <label class="field stats-field">
+              <span class="visually-hidden">Event type</span>
+              <select class="control" id="statsType" data-filter="type">
+                <option value="">All event types</option>
+              </select>
+            </label>
+            <div class="stats-show">
+              <span id="statsMeasureLabel">Show</span>
+              <div
+                class="stats-switch"
+                id="statsMeasure"
+                role="group"
+                aria-labelledby="statsMeasureLabel"
+              >
+                <button
+                  type="button"
+                  data-measure="anomalies"
+                  aria-pressed="true"
+                >
+                  Anomalies
+                </button>
+                <button type="button" data-measure="rate" aria-pressed="false">
+                  Anomaly rate
+                </button>
+                <button
+                  type="button"
+                  data-measure="events"
+                  aria-pressed="false"
+                >
+                  All events
+                </button>
+              </div>
+              <button type="button" class="control" id="statsRefresh">
+                Refresh
+              </button>
+            </div>
+          </div>
+          <div class="stats-filter-row">
+            <p class="stats-period-text" id="statsPeriodText"></p>
+            <div class="stats-chips" id="statsChips"></div>
+            <button type="button" class="control" id="statsClear" hidden>
+              Clear filters
+            </button>
+            <p class="stats-updated" id="statsUpdated"></p>
+          </div>
+        </div>
+
+        <div class="stats-body" id="statsBody" aria-busy="false" hidden>
+          <!-- 2. The period's numbers against the period before. -->
+          <div class="stats-tiles" id="statsTiles"></div>
+
+          <div class="stats-grid stats-grid-2">
+            <!-- 3. One bar per day, or per hour of a single day. -->
+            <section class="stats-card" aria-labelledby="statsTrendTitle">
+              <h3 id="statsTrendTitle">
+                Over time <small id="statsTrendHint"></small>
+              </h3>
+              <div id="statsTrend"></div>
+              <p class="stats-legend" id="statsTrendLegend"></p>
+            </section>
+            <!-- 4. Weekday by hour of the day. -->
+            <section class="stats-card" aria-labelledby="statsHeatTitle">
+              <h3 id="statsHeatTitle">
+                Weekday and hour
+                <small>darker = more; click a cell to filter</small>
+              </h3>
+              <div id="statsHeatmap"></div>
+            </section>
+          </div>
+
+          <div class="stats-grid stats-grid-4">
+            <!-- 5. The highest cameras, zones and object types. -->
+            <section class="stats-card" aria-labelledby="statsCamerasTitle">
+              <h3 id="statsCamerasTitle">By camera</h3>
+              <div id="statsCameras"></div>
+            </section>
+            <section class="stats-card" aria-labelledby="statsZonesTitle">
+              <h3 id="statsZonesTitle">By zone</h3>
+              <div id="statsZones"></div>
+            </section>
+            <section class="stats-card" aria-labelledby="statsObjectsTitle">
+              <h3 id="statsObjectsTitle">By object type</h3>
+              <div id="statsObjects"></div>
+            </section>
+            <!-- 6. The chosen camera's zones on its image. -->
+            <section class="stats-card" aria-labelledby="statsZoneMapTitle">
+              <h3 id="statsZoneMapTitle">Zones</h3>
+              <div id="statsZoneMap"></div>
+            </section>
+          </div>
+
+          <!-- 7. Every event type, and a way to the anomalies behind. -->
+          <section class="stats-card" aria-labelledby="statsTypesTitle">
+            <h3 id="statsTypesTitle">
+              Event types
+              <small>click a column to sort, a row to filter</small>
+            </h3>
+            <div class="table-scroll" id="statsEventTypes"></div>
+            <p class="stats-log">
+              <button type="button" class="linkish" id="statsEventLog">
+                View these anomalies in the Event log →
+              </button>
+              <span id="statsEventLogNote"></span>
+            </p>
+          </section>
+
+          <!-- 8. Another threshold tried on the events that happened. It
+               is an estimate and changes nothing (U3-35-25). -->
+          <section class="stats-card" aria-labelledby="statsWhatIfTitle">
+            <h3 id="statsWhatIfTitle">
+              What if the threshold were different?
+              <small id="statsWhatIfType"></small>
+            </h3>
+            <p class="stats-none" id="statsWhatIfMessage" hidden></p>
+            <div class="stats-whatif" id="statsWhatIf" hidden>
+              <div class="stats-whatif-side">
+                <div class="stats-threshold">
+                  <label for="statsThresholdSlider">Threshold</label>
+                  <input
+                    type="range"
+                    id="statsThresholdSlider"
+                    min="0"
+                    max="1"
+                    step="any"
+                  />
+                  <input
+                    type="text"
+                    class="control"
+                    id="statsThresholdValue"
+                    inputmode="decimal"
+                    autocomplete="off"
+                    aria-label="Threshold value"
+                  />
+                  <span id="statsThresholdUnit"></span>
+                </div>
+                <p
+                  class="stats-threshold-error"
+                  id="statsThresholdError"
+                  hidden
+                >
+                  Enter a threshold above 0.
+                </p>
+                <div
+                  id="statsWhatIfAnswer"
+                  aria-live="polite"
+                  aria-busy="false"
+                >
+                  <p class="stats-result" id="statsWhatIfResult"></p>
+                  <p class="stats-left-out" id="statsWhatIfLeftOut" hidden></p>
+                </div>
+                <p class="stats-estimate" id="statsWhatIfNote">
+                  This is an estimate. The real threshold differs per camera,
+                  zone, object type, weekday and time of day, and follows each
+                  baseline. This tries one value for all the events shown. It
+                  changes nothing; thresholds are changed in Baselines.
+                </p>
+                <p class="stats-estimate" id="statsWhatIfMixed" hidden></p>
+              </div>
+              <div id="statsHistogram"></div>
+            </div>
+          </section>
+        </div>
+
+        <div class="empty" id="statsEmpty" hidden>
+          <p id="statsEmptyText">No events in this period.</p>
+        </div>
+        <div class="empty error" id="statsError" hidden>
+          <p>Could not load statistics.</p>
+          <button type="button" class="control" id="statsRetry">Retry</button>
+        </div>
+      </section>
+
+      <!-- Baselines view (T3-25): the active baselines Part 2 has learned,
+           filtered and paged by js/baselines.js. -->
+      <section
+        id="baselinesView"
+        class="section"
+        aria-labelledby="baselinesTitle"
+        hidden
+      >
+        <h2 id="baselinesTitle">Baselines</h2>
+
+        <!-- T3-29: a threshold change or a question in plain language,
+             from js/baseline-assistant.js. Hidden without an AI key. -->
+        <section
+          class="ai-assist"
+          id="assistCard"
+          aria-labelledby="assistLabel"
+          hidden
+        >
+          <div class="ai-assist-head">
+            <h3 class="ai-summary-label" id="assistLabel">
+              <span aria-hidden="true">✦</span> Ask or change with AI
+            </h3>
+            <div class="ai-assist-help" id="assistHelp">
+              <button
+                type="button"
+                class="ai-assist-help-button"
+                id="assistHelpButton"
+                aria-expanded="false"
+                aria-controls="assistExamples"
+              >
+                <span class="ai-assist-help-icon" aria-hidden="true">i</span>
+                What can I ask?
+              </button>
+              <div class="ai-assist-pop">
+                <div
+                  class="ai-assist-examples"
+                  id="assistExamples"
+                  role="group"
+                  aria-label="Examples to try"
+                ></div>
+              </div>
+            </div>
+          </div>
+          <form class="ai-assist-form" id="assistForm">
+            <input
+              class="control"
+              type="text"
+              id="assistText"
+              maxlength="500"
+              autocomplete="off"
+              aria-labelledby="assistLabel"
+              placeholder="Flag loitering above 3 minutes for people in Parking on weekdays 10–13, or: which threshold applies to fast movement on Thursdays?"
+            />
+            <button
+              type="submit"
+              class="control threshold-primary"
+              id="assistSend"
+            >
+              Send
+            </button>
+          </form>
+          <p
+            class="ai-summary-status"
+            id="assistStatus"
+            role="status"
+            hidden
+          ></p>
+          <div
+            class="ai-assist-result"
+            id="assistResult"
+            aria-live="polite"
+          ></div>
+        </section>
+
+        <section
+          id="baselineFilters"
+          class="filters baseline-filters"
+          aria-label="Filter baselines"
+        >
+          <div
+            class="filter-group"
+            role="group"
+            aria-labelledby="baselineWhatTitle"
+          >
+            <h3 id="baselineWhatTitle">Where and what</h3>
+            <div class="filter-row">
+              <label class="field">
+                <span>Camera</span>
+                <select class="control" id="baselineCamera">
+                  <option value="">All cameras</option>
+                </select>
+              </label>
+              <label class="field">
+                <span>Zone</span>
+                <select class="control" id="baselineZone">
+                  <option value="">All zones and outside</option>
+                </select>
+              </label>
+              <label class="field">
+                <span>Event type</span>
+                <select class="control" id="baselineEventType">
+                  <option value="">All event types</option>
+                </select>
+              </label>
+              <label class="field">
+                <span>Object</span>
+                <select class="control" id="baselineObject">
+                  <option value="">All objects</option>
+                </select>
+              </label>
+            </div>
+          </div>
+          <div
+            class="filter-group"
+            role="group"
+            aria-labelledby="baselineWhenTitle"
+          >
+            <h3 id="baselineWhenTitle">When <small>Local time</small></h3>
+            <div class="filter-row">
+              <label class="field baseline-days">
+                <span>Day</span>
+                <select class="control" id="baselineDays">
+                  <option value="">Every day</option>
+                  <option value="weekdays">Weekdays (Mon–Fri)</option>
+                  <option value="weekend">Weekend (Sat–Sun)</option>
+                  <option value="1">Monday</option>
+                  <option value="2">Tuesday</option>
+                  <option value="3">Wednesday</option>
+                  <option value="4">Thursday</option>
+                  <option value="5">Friday</option>
+                  <option value="6">Saturday</option>
+                  <option value="7">Sunday</option>
+                </select>
+              </label>
+              <label class="field">
+                <span>From</span>
+                <select class="control" id="baselineFrom">
+                  <option value="">00:00</option>
+                </select>
+              </label>
+              <label class="field">
+                <span>To</span>
+                <select class="control" id="baselineTo">
+                  <option value="">24:00</option>
+                </select>
+              </label>
+            </div>
+          </div>
+          <p id="baselineFilterValidation" role="alert" hidden></p>
+        </section>
+
+        <!-- T3-31: the rules that apply now, also those without baselines,
+             from js/baseline-rules.js. Folded until opened. -->
+        <section class="rules" aria-labelledby="ruleToggleText">
+          <button
+            type="button"
+            class="rules-toggle"
+            id="ruleToggle"
+            aria-expanded="false"
+            aria-controls="ruleList"
+          >
+            <span id="ruleToggleText">Your rules</span>
+          </button>
+          <div id="ruleList" hidden>
+            <div class="table-scroll" id="ruleTable" hidden>
+              <table class="facts" aria-labelledby="ruleToggleText">
+                <thead>
+                  <tr>
+                    <th>Rule</th>
+                    <th>Made by</th>
+                    <th>Covers now</th>
+                    <th>Added</th>
+                    <th></th>
+                  </tr>
+                </thead>
+                <tbody id="ruleRows"></tbody>
+              </table>
+            </div>
+            <p class="rules-empty" id="ruleEmpty" hidden></p>
+            <p class="rules-empty error" id="ruleError" hidden>
+              Could not load the rules.
+            </p>
+            <p
+              class="rules-empty error"
+              id="ruleRemoveError"
+              role="alert"
+              hidden
+            >
+              Could not remove the rule. Try again.
+            </p>
+            <div class="pager" id="rulePager" hidden>
+              <button type="button" class="control" id="rulePrev" disabled>
+                ‹ Previous
+              </button>
+              <span
+                class="visually-hidden"
+                id="rulePageLabel"
+                aria-live="polite"
+                >Page 1</span
+              >
+              <span class="page-picker">
+                <label for="rulePageInput">Page</label>
+                <input
+                  class="control page-input"
+                  type="text"
+                  id="rulePageInput"
+                  inputmode="numeric"
+                  autocomplete="off"
+                  size="4"
+                  value="1"
+                />
+                <span id="rulePageTotal"></span>
+              </span>
+              <button type="button" class="control" id="ruleNext" disabled>
+                Next ›
+              </button>
+            </div>
+          </div>
+        </section>
+
+        <div class="section-actions">
+          <div class="list-head">
+            <h3 id="baselineListTitle">Active baselines</h3>
+            <!-- How many match, from js/baselines.js. -->
+            <p class="found" id="baselineFound" hidden></p>
+          </div>
+          <label class="check">
+            <input type="checkbox" id="baselineChangedOnly" />
+            Show only changed
+          </label>
+          <button type="button" class="control" id="baselineClearFilters">
+            Clear filters
+          </button>
+          <button type="button" class="control" id="baselineRefresh">
+            Refresh
+          </button>
+          <!-- T3-24: one change for every baseline the filters match; needs
+               one event type. js/baselines.js enables it. -->
+          <button
+            type="button"
+            class="control"
+            id="baselineChangeAll"
+            disabled
+            title="Choose an event type to change all filtered baselines at once."
+          >
+            Change all filtered
+          </button>
+        </div>
+        <!-- T2-22 reads the zone occupancy baseline; js/baselines.js shows
+             this when Unexpected object class in zone is chosen. -->
+        <div class="empty" id="baselineSharedNote" hidden>
+          <p>
+            Unexpected object class in zone uses the Zone occupancy baseline.
+          </p>
+          <small
+            >It is the same baseline as Unusual zone occupancy: below a P99 of
+            1, an object entering the zone is an unexpected object class; from 1
+            up, a count above the P99 is unusual zone occupancy. Change its
+            threshold under Zone occupancy.</small
+          >
+          <button type="button" class="control" id="baselineShowShared">
+            Show the Zone occupancy baselines
+          </button>
+        </div>
+        <div class="table-scroll" id="baselineTable" hidden>
+          <table class="facts" aria-labelledby="baselineListTitle">
+            <thead>
+              <tr>
+                <th>Camera</th>
+                <th>Zone</th>
+                <th>When</th>
+                <th>Event type</th>
+                <th>Object</th>
+                <th>Usual values</th>
+                <th>Threshold now</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody id="baselineRows"></tbody>
+          </table>
+        </div>
+        <div class="empty" id="baselineEmpty" hidden>
+          <p>No baselines yet.</p>
+          <small>
+            The system learns them from each camera's history and recalculates
+            them every 14 days. Until then, choose one event type to set a rule
+            for it anyway.</small
+          >
+        </div>
+        <div class="empty" id="baselineNoMatches" hidden>
+          <p>No baselines match the filters.</p>
+          <small
+            >Try removing one or more filters, or choose one event type to set a
+            rule for these filters anyway.</small
+          >
+        </div>
+        <div class="empty error" id="baselineError" hidden>
+          <p>Could not load baselines.</p>
+          <button type="button" class="control" id="baselineRetry">
+            Retry
+          </button>
+        </div>
+        <div class="pager" id="baselinePager" hidden>
+          <button type="button" class="control" id="baselinePrev" disabled>
+            ‹ Previous
+          </button>
+          <!-- Read out as "Page 2 of 5"; the field below is what is seen. -->
+          <span
+            class="visually-hidden"
+            id="baselinePageLabel"
+            aria-live="polite"
+            >Page 1</span
+          >
+          <span class="page-picker">
+            <label for="baselinePageInput">Page</label>
+            <input
+              class="control page-input"
+              type="text"
+              id="baselinePageInput"
+              inputmode="numeric"
+              autocomplete="off"
+              size="4"
+              value="1"
+            />
+            <span id="baselinePageTotal"></span>
+          </span>
+          <button type="button" class="control" id="baselineNext" disabled>
+            Next ›
+          </button>
+        </div>
+      </section>
+
+      <!-- Start page view (default, /startpage). -->
+      <div id="anomaliesView">
+        <!-- js/day-overview.js shows one day: its numbers, a bar per hour
+             and #anomalyList grouped per hour. It toggles #seeAllEventsLink,
+             #emptyState and #anomalyError, and adds pushed anomalies live.
+             #dayOverview is aria-busy while a day loads. -->
+        <main>
+          <section class="day" id="dayOverview" aria-labelledby="dayTitle">
+            <div class="day-summary">
+              <div class="day-nav" role="group" aria-label="Choose day">
+                <button
+                  type="button"
+                  class="control"
+                  id="dayPrev"
+                  aria-label="Previous day"
+                >
+                  ‹ Previous
+                </button>
+                <button type="button" class="control" id="dayToday">
+                  Today
+                </button>
+                <button
+                  type="button"
+                  class="control"
+                  id="dayNext"
+                  aria-label="Next day"
+                >
+                  Next ›
+                </button>
+              </div>
+              <h2 class="day-title" id="dayTitle">
+                <small id="dayWeekday">Today</small>
+                <span id="dayDate">–</span>
+              </h2>
+              <p class="day-count">
+                <b id="dayTotal">–</b> <span id="dayTotalLabel">anomalies</span>
+              </p>
+              <div class="day-split" id="daySplit"></div>
+              <p class="day-note" id="dayNote" hidden></p>
+              <!-- js/day-summary.js shows it when Part 3 has an AI key (T3-30). -->
+              <button
+                type="button"
+                class="control ai-summarize"
+                id="daySummarize"
+                hidden
+              >
+                <span aria-hidden="true">✦</span> Summarize this day
+              </button>
+            </div>
+            <div class="day-chart">
+              <ol
+                class="day-bars"
+                id="dayBars"
+                aria-label="Anomalies per hour (Stockholm)"
+              ></ol>
+              <div class="day-axis" id="dayAxis" aria-hidden="true"></div>
+            </div>
+          </section>
+          <!-- The day's AI summary (T3-30), filled by js/day-summary.js.
+               Each point opens the Event log filtered to it. -->
+          <section
+            class="ai-summary"
+            id="daySummary"
+            aria-labelledby="daySummaryLabel"
+            hidden
+          >
+            <header class="ai-summary-head">
+              <h3 class="ai-summary-label" id="daySummaryLabel">
+                <span aria-hidden="true">✦</span> AI summary
+              </h3>
+              <span class="ai-summary-title" id="daySummaryTitle"></span>
+              <button
+                type="button"
+                class="ai-summary-close"
+                id="daySummaryClose"
+                aria-label="Close the AI summary"
+              >
+                ×
+              </button>
+            </header>
+            <p
+              class="ai-summary-status"
+              id="daySummaryStatus"
+              role="status"
+            ></p>
+            <div id="daySummaryBody"></div>
+            <p class="ai-summary-foot" id="daySummaryFoot">
+              <span id="daySummaryMeta"></span>
+              <button type="button" class="linkish" id="daySummaryRegenerate">
+                Regenerate
+              </button>
+            </p>
+          </section>
+          <div class="day-filter" id="dayHourFilter" hidden>
+            <span id="dayHourFilterText"></span>
+            <button type="button" class="control" id="dayHourClear">
+              Show all hours
+            </button>
+          </div>
+          <div class="day-list" id="anomalyList"></div>
+          <div class="backlink" id="seeAllEventsLink">
+            <button type="button" class="linkish" id="seeAllEvents">
+              See all in Event log →
+            </button>
+          </div>
+          <div class="empty" id="emptyState" hidden>
+            <p>No anomalies on this day.</p>
+            <small>
+              Nothing unusual was detected by the cameras on this day.</small
+            >
+          </div>
+          <div class="empty error" id="anomalyError" hidden>
+            <p>Could not load anomalies.</p>
+          </div>
+        </main>
+      </div>
+
+      <dialog
+        id="removeZoneLineDialog"
+        class="zone-remove-dialog"
+        aria-labelledby="removeZoneLineTitle"
+        aria-describedby="removeZoneLineMessage"
+      >
+        <h2 id="removeZoneLineTitle" data-remove-title>
+          Remove selected item?
+        </h2>
+
+        <p id="removeZoneLineMessage" data-remove-message>
+          Are you sure you want to remove this item?
+        </p>
+
+        <form method="dialog">
+          <button type="submit" class="control" value="cancel" autofocus>
+            Cancel
+          </button>
+          <button
+            type="submit"
+            class="control"
+            value="confirm"
+            data-remove-confirm
+          >
+            Remove
+          </button>
+        </form>
+      </dialog>
+
+      <!-- Discard with unsaved changes, or Escape on a zone with three or
+           more corners, asks here first. js/zones-lines.js. -->
+      <dialog
+        id="discardZonesLinesDialog"
+        class="zone-remove-dialog"
+        aria-labelledby="discardZonesLinesTitle"
+        aria-describedby="discardZonesLinesMessage"
+      >
+        <h2 id="discardZonesLinesTitle" data-discard-title>Discard changes?</h2>
+
+        <p id="discardZonesLinesMessage" data-discard-message>
+          Discard your unsaved changes to the zones and lines?
+        </p>
+
+        <form method="dialog">
+          <button
+            type="submit"
+            class="control"
+            value="cancel"
+            autofocus
+            data-discard-cancel
+          >
+            Keep editing
+          </button>
+          <button
+            type="submit"
+            class="control"
+            value="confirm"
+            data-discard-confirm
+          >
+            Discard changes
+          </button>
+        </form>
+      </dialog>
+
+      <!-- Threshold panel (T3-24): one baseline's threshold, or one change
+           for every filtered baseline. js/baseline-threshold.js. -->
+      <div class="scrim" id="thresholdScrim" hidden></div>
+      <aside
+        class="panel threshold-panel"
+        id="thresholdPanel"
+        role="dialog"
+        aria-modal="true"
+        tabindex="-1"
+        aria-labelledby="thresholdTitle"
+        hidden
+      >
+        <div class="panel-head">
+          <div class="toprow">
+            <div>
+              <h2 id="thresholdTitle">Threshold</h2>
+              <div class="meta" id="thresholdMeta"></div>
+            </div>
+            <div class="panel-actions">
+              <button type="button" class="iconbtn" id="thresholdClose">
+                Close
+              </button>
+            </div>
+          </div>
+        </div>
+        <div class="panel-body">
+          <section class="block" id="thresholdContext">
+            <h3>Baseline</h3>
+            <table class="facts">
+              <tbody id="thresholdFacts"></tbody>
+            </table>
+          </section>
+          <section class="block" id="thresholdUsual">
+            <h3>Usual values</h3>
+            <div class="threshold-stats" id="thresholdStats"></div>
+            <p class="threshold-now" id="thresholdNow"></p>
+          </section>
+          <form class="block" id="thresholdForm" novalidate>
+            <h3 id="thresholdChoiceTitle">Flag anomalies above</h3>
+            <div
+              class="threshold-choices"
+              id="thresholdChoices"
+              role="radiogroup"
+              aria-labelledby="thresholdChoiceTitle"
+            ></div>
+            <label
+              class="field threshold-value"
+              id="thresholdValueField"
+              hidden
+            >
+              <span id="thresholdValueLabel">Your value</span>
+              <input
+                class="control"
+                type="text"
+                id="thresholdValue"
+                inputmode="decimal"
+                autocomplete="off"
+              />
+            </label>
+            <!-- The severity of the events Flag flags: three
+                 options in a row, colored as the severity pills.
+                 js/baseline-threshold.js moves it into the Flag card, so
+                 it shows only while Flag is chosen. -->
+            <fieldset
+              class="threshold-severity"
+              id="thresholdSeverityField"
+              hidden
+            >
+              <legend>Severity</legend>
+              <div class="severity-options" id="thresholdSeverity">
+                <label class="severity-option low">
+                  <input type="radio" name="thresholdSeverity" value="low" />
+                  <span>Low</span>
+                </label>
+                <label class="severity-option medium">
+                  <input type="radio" name="thresholdSeverity" value="medium" />
+                  <span>Medium</span>
+                </label>
+                <label class="severity-option high">
+                  <input type="radio" name="thresholdSeverity" value="high" />
+                  <span>High</span>
+                </label>
+              </div>
+            </fieldset>
+            <p
+              class="threshold-error"
+              id="thresholdError"
+              role="alert"
+              hidden
+            ></p>
+            <p class="threshold-confirm" id="thresholdConfirm" hidden></p>
+            <p class="threshold-note" id="thresholdNote">
+              Applies to new events from now. The learned baseline is kept.
+            </p>
+            <div class="threshold-actions">
+              <button
+                type="submit"
+                class="control threshold-primary"
+                id="thresholdSave"
+              >
+                Save
+              </button>
+              <button type="button" class="control" id="thresholdReset">
+                Reset to default
+              </button>
+              <button type="button" class="control" id="thresholdCancel">
+                Cancel
+              </button>
+            </div>
+          </form>
+        </div>
+      </aside>
+      <!-- A failed save or unsave with a card's star, for a few seconds.
+           Empty, and so not seen, until js/star.js fills it. -->
+      <div class="star-error" id="starError" role="status"></div>
+      <!-- Detail view: one anomaly, opened from a row in the event log.
+           js/anomaly-detail.js fills the head and shows the messages. -->
+      <div class="scrim" id="detailScrim" hidden></div>
+      <aside
+        class="panel"
+        id="detailPanel"
+        role="dialog"
+        aria-modal="true"
+        tabindex="-1"
+        aria-labelledby="detailTitle"
+        hidden
+      >
+        <div class="panel-head">
+          <div class="toprow">
+            <div>
+              <div class="detail-title">
+                <h2 id="detailTitle">Event detail</h2>
+                <!-- js/anomaly-detail.js puts a card star here for each
+                     anomaly it opens, and none for a normal event,
+                     which has nothing to save. -->
+                <span id="detailSave"></span>
+                <!-- The severity pill, as on the anomaly's card; none for a
+                     normal event. -->
+                <span id="detailSeverity"></span>
+              </div>
+              <div class="meta" id="detailMeta"></div>
+              <p
+                class="detail-normal-error"
+                id="detailNormalError"
+                role="status"
+              ></p>
+            </div>
+            <div class="panel-actions">
+              <!-- js/anomaly-detail.js shows "Mark as normal" for an
+                   anomaly, and "Mark as anomaly" for an event a user
+                   marked as normal. -->
+              <button
+                type="button"
+                class="control"
+                id="detailNormalToggle"
+                hidden
+              ></button>
+              <button type="button" class="iconbtn" id="detailClose">
+                Close
+              </button>
+            </div>
+          </div>
+        </div>
+        <div class="panel-body">
+          <div class="empty" id="detailNotFound" hidden>
+            <p id="detailNotFoundTitle">Anomaly not found.</p>
+            <small
+              >It may have been removed. Close this panel and pick another
+              event.</small
+            >
+          </div>
+          <div class="empty error" id="detailError" hidden>
+            <p id="detailErrorText">Could not load this anomaly.</p>
+          </div>
+          <div id="detailContent" hidden>
+            <div class="placeholder snapshot" id="videoArea">
+              No Media Available
+            </div>
+            <!-- Shown by js/video-overlay.js when the video has objects
+                 or a zone to mark, or the camera has zones or lines
+                 (T3-34). -->
+            <div class="video-markings-bar" id="videoMarkingsBar" hidden>
+              <button
+                type="button"
+                class="control"
+                id="videoMarkingsToggle"
+                aria-pressed="true"
+              >
+                Hide markings
+              </button>
+              <button
+                type="button"
+                class="control"
+                id="videoPlacesToggle"
+                aria-pressed="false"
+                hidden
+              >
+                Show zones and lines
+              </button>
+              <ul
+                class="video-markings-legend"
+                id="videoMarkingsLegend"
+                aria-label="Marked in the video"
+              ></ul>
+            </div>
+            <section class="block">
+              <h3>What happened</h3>
+              <p class="lede" id="detailExplanation" hidden></p>
+              <!-- The observed value against the usual maximum. -->
+              <div class="compare-slot" id="detailComparison" hidden></div>
+            </section>
+            <section class="block" id="detailNotesSection">
+              <h3>Notes</h3>
+              <div id="detailNotes" aria-live="polite">
+                <p>Loading notes...</p>
+              </div>
+              <form id="detailNoteForm">
+                <label for="detailNoteInput">Add a note</label>
+                <textarea
+                  id="detailNoteInput"
+                  rows="3"
+                  maxlength="2000"
+                  placeholder="Write an operator note..."
+                ></textarea>
+                <button type="submit" id="detailNoteSubmit" disabled>
+                  Add note
+                </button>
+                <p id="detailNoteError" role="alert" hidden>
+                  Could not add note. Please try again.
+                </p>
+              </form>
+            </section>
+            <!-- Supporting data, collapsed as in the event explorer draft.
+                 Hidden when the anomaly has none. -->
+            <section class="block" id="detailMore" hidden>
+              <button
+                type="button"
+                class="morebtn"
+                id="detailMoreToggle"
+                aria-expanded="false"
+                aria-controls="detailRaw"
+              >
+                Show more detailed data
+              </button>
+              <div class="raw" id="detailRaw" hidden>
+                <table class="facts">
+                  <tbody id="detailFacts"></tbody>
+                </table>
+              </div>
+            </section>
+          </div>
+        </div>
+        <!-- As #starError, for the star by the title: inside the panel, so
+             it is seen above it and read out in the dialog. -->
+        <div class="star-error" id="detailStarError" role="status"></div>
+      </aside>
+    </div>
+
+    <script type="module" src="js/main.js"></script>
+  </body>
+</html>

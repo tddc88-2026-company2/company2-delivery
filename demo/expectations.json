@@ -1,0 +1,1452 @@
+{
+  "version": 1,
+  "checks": [
+    "events",
+    "features",
+    "anomalies",
+    "baselines",
+    "totals"
+  ],
+  "tolerances": {
+    "timestamp": 0.001,
+    "float": 1e-05,
+    "statistics": 1e-09
+  },
+  "totals": {
+    "features": 14,
+    "track_started": 14,
+    "track_ended": 14,
+    "motion_start": 2,
+    "motion_stop": 2,
+    "anomalies": 18,
+    "acceleration_of_object": 5,
+    "sharp_turn": 1,
+    "near_other_track": 16,
+    "velocity_of_object": 4,
+    "bag_picked_up": 1,
+    "bag_left": 1,
+    "entered_zone": 7,
+    "exited_zone": 1,
+    "zone_object_count": 10
+  },
+  "event_baselines": {
+    "velocity_of_object": [
+      {
+        "camera_id": "00000000-0000-0000-0000-0000000000c1",
+        "event_type_id": 7,
+        "metric_name": "top_speed",
+        "unit": "normalised_image_units_per_s",
+        "sample_count": 0,
+        "statistics": {
+          "human": {
+            "avg": 0.28,
+            "p50": 0.26,
+            "p95": 0.45,
+            "p99": 0.6,
+            "min": 0.2,
+            "max": 0.8
+          },
+          "car": {
+            "avg": 0.5,
+            "p50": 0.45,
+            "p95": 1.5,
+            "p99": 2.5,
+            "min": 0.2,
+            "max": 3
+          }
+        }
+      }
+    ],
+    "sharp_turn": [
+      {
+        "camera_id": "00000000-0000-0000-0000-0000000000c1",
+        "event_type_id": 11,
+        "metric_name": "lateral_jerk",
+        "unit": "normalised_image_units_per_s3",
+        "sample_count": 0,
+        "statistics": {
+          "car": {
+            "avg": 0.8,
+            "p50": 0.6,
+            "p95": 1.8,
+            "p99": 2.8,
+            "min": 0.1,
+            "max": 4
+          }
+        }
+      }
+    ],
+    "acceleration_of_object": [
+      {
+        "camera_id": "00000000-0000-0000-0000-0000000000c1",
+        "event_type_id": 9,
+        "metric_name": "positive_acceleration",
+        "unit": "normalised_image_units_per_s2",
+        "sample_count": 0,
+        "statistics": {
+          "human": {
+            "avg": 0.065,
+            "p50": 0.05,
+            "p95": 0.13,
+            "p99": 0.17,
+            "min": 0.04,
+            "max": 0.22
+          },
+          "car": {
+            "avg": 0.065,
+            "p50": 0.05,
+            "p95": 0.13,
+            "p99": 0.17,
+            "min": 0.04,
+            "max": 0.22
+          }
+        },
+        "positive_only": true
+      },
+      {
+        "camera_id": "00000000-0000-0000-0000-0000000000c1",
+        "event_type_id": 8,
+        "metric_name": "braking_magnitude",
+        "unit": "normalised_image_units_per_s2",
+        "sample_count": 0,
+        "statistics": {
+          "human": {
+            "avg": 0.15,
+            "p50": 0.15,
+            "p95": 0.22,
+            "p99": 0.25,
+            "min": 0.05,
+            "max": 0.45
+          },
+          "car": {
+            "avg": 1.5,
+            "p50": 1.2,
+            "p95": 3,
+            "p99": 4,
+            "min": 1,
+            "max": 5
+          }
+        },
+        "collision_braking_only": true
+      }
+    ]
+  },
+  "baseline": {
+    "camera_id": "00000000-0000-0000-0000-0000000000c1",
+    "event_type_id": 1,
+    "metric_name": "zone_dwell_duration",
+    "unit": "seconds",
+    "sample_count": 0,
+    "statistics": {
+      "human": {
+        "avg": 7.5,
+        "p50": 5.25,
+        "p95": 20,
+        "p99": 35,
+        "min": 1,
+        "max": 42
+      },
+      "car": {
+        "avg": 45,
+        "p50": 31.5,
+        "p95": 120,
+        "p99": 300,
+        "min": 1,
+        "max": 360
+      }
+    }
+  },
+  "zones": [
+    {
+      "name": "Demo zone",
+      "channel_id": "1",
+      "polygon": [
+        [
+          0.1,
+          0.3
+        ],
+        [
+          0.8,
+          0.3
+        ],
+        [
+          0.8,
+          0.5
+        ],
+        [
+          0.1,
+          0.5
+        ]
+      ]
+    }
+  ],
+  "tracks": [
+    {
+      "id": "human-34",
+      "channel_id": "1",
+      "object_type": "Human",
+      "events": [
+        {
+          "event_type": "near_other_track",
+          "offset": 0,
+          "bounding_box_top": 0.2,
+          "bounding_box_bottom": 0.4,
+          "bounding_box_left": 0.1,
+          "bounding_box_right": 0.3,
+          "class_score": 0.9,
+          "object_type_2": "Human",
+          "position_1_x": 0.2,
+          "position_1_y": 0.3,
+          "position_2_x": 0.2,
+          "position_2_y": 0.3,
+          "distance": 0.0
+        },
+        {
+          "event_type": "near_other_track",
+          "offset": 0,
+          "bounding_box_top": 0.2,
+          "bounding_box_bottom": 0.4,
+          "bounding_box_left": 0.1,
+          "bounding_box_right": 0.3,
+          "class_score": 0.9,
+          "object_type_2": "Human",
+          "position_1_x": 0.2,
+          "position_1_y": 0.3,
+          "position_2_x": 0.2,
+          "position_2_y": 0.3,
+          "distance": 0.0
+        },
+        {
+          "event_type": "track_started",
+          "offset": 0,
+          "bounding_box_top": 0.2,
+          "bounding_box_bottom": 0.4,
+          "bounding_box_left": 0.1,
+          "bounding_box_right": 0.3,
+          "class_score": 0.9
+        },
+        {
+          "event_type": "track_ended",
+          "offset": 34,
+          "bounding_box_top": 0.2,
+          "bounding_box_bottom": 0.4,
+          "bounding_box_left": 0.1,
+          "bounding_box_right": 0.3,
+          "class_score": 0.9
+        },
+        {
+          "event_type": "entered_zone",
+          "offset": 0.0,
+          "bounding_box_top": 0.2,
+          "bounding_box_bottom": 0.4,
+          "bounding_box_left": 0.1,
+          "bounding_box_right": 0.3,
+          "class_score": 0.9,
+          "position_1_x": 0.2,
+          "position_1_y": 0.4
+        }
+      ],
+      "feature": {
+        "offset": 34,
+        "duration": 34,
+        "observation_count": 137,
+        "start_x": 0.2,
+        "start_y": 0.3,
+        "end_x": 0.2,
+        "end_y": 0.3,
+        "average_image_speed": 0,
+        "maximum_image_speed": 0
+      },
+      "anomalies": [
+        {
+          "anomaly_type": "entered_zone",
+          "offset": 0,
+          "observed_value": 1,
+          "threshold_value": null,
+          "score": 1,
+          "score_method": "rule_trigger",
+          "rule_version": "v1",
+          "baseline_id": null,
+          "zone_name": "Demo zone"
+        }
+      ],
+      "zone_dwell": {
+        "offset": 34,
+        "duration": 34,
+        "zone_name": "Demo zone"
+      }
+    },
+    {
+      "id": "human-35",
+      "channel_id": "1",
+      "object_type": "Human",
+      "events": [
+        {
+          "event_type": "near_other_track",
+          "offset": 0,
+          "bounding_box_top": 0.2,
+          "bounding_box_bottom": 0.4,
+          "bounding_box_left": 0.1,
+          "bounding_box_right": 0.3,
+          "class_score": 0.9,
+          "object_type_2": "Human",
+          "position_1_x": 0.2,
+          "position_1_y": 0.3,
+          "position_2_x": 0.2,
+          "position_2_y": 0.3,
+          "distance": 0.0
+        },
+        {
+          "event_type": "track_started",
+          "offset": 0,
+          "bounding_box_top": 0.2,
+          "bounding_box_bottom": 0.4,
+          "bounding_box_left": 0.1,
+          "bounding_box_right": 0.3,
+          "class_score": 0.9
+        },
+        {
+          "event_type": "track_ended",
+          "offset": 35,
+          "bounding_box_top": 0.2,
+          "bounding_box_bottom": 0.4,
+          "bounding_box_left": 0.1,
+          "bounding_box_right": 0.3,
+          "class_score": 0.9
+        },
+        {
+          "event_type": "entered_zone",
+          "offset": 0.0,
+          "bounding_box_top": 0.2,
+          "bounding_box_bottom": 0.4,
+          "bounding_box_left": 0.1,
+          "bounding_box_right": 0.3,
+          "class_score": 0.9,
+          "position_1_x": 0.2,
+          "position_1_y": 0.4
+        }
+      ],
+      "feature": {
+        "offset": 35,
+        "duration": 35,
+        "observation_count": 141,
+        "start_x": 0.2,
+        "start_y": 0.3,
+        "end_x": 0.2,
+        "end_y": 0.3,
+        "average_image_speed": 0,
+        "maximum_image_speed": 0
+      },
+      "anomalies": [
+        {
+          "anomaly_type": "entered_zone",
+          "offset": 0,
+          "observed_value": 1,
+          "threshold_value": null,
+          "score": 1,
+          "score_method": "rule_trigger",
+          "rule_version": "v1",
+          "baseline_id": null,
+          "zone_name": "Demo zone"
+        }
+      ],
+      "zone_dwell": {
+        "offset": 35,
+        "duration": 35,
+        "zone_name": "Demo zone"
+      }
+    },
+    {
+      "id": "human-36",
+      "channel_id": "1",
+      "object_type": "Human",
+      "events": [
+        {
+          "event_type": "track_started",
+          "offset": 0,
+          "bounding_box_top": 0.2,
+          "bounding_box_bottom": 0.4,
+          "bounding_box_left": 0.1,
+          "bounding_box_right": 0.3,
+          "class_score": 0.9
+        },
+        {
+          "event_type": "track_ended",
+          "offset": 36,
+          "bounding_box_top": 0.2,
+          "bounding_box_bottom": 0.4,
+          "bounding_box_left": 0.6,
+          "bounding_box_right": 0.8,
+          "class_score": 0.9
+        },
+        {
+          "event_type": "motion_start",
+          "offset": 5.25,
+          "bounding_box_top": 0.2,
+          "bounding_box_bottom": 0.4,
+          "bounding_box_left": 0.125,
+          "bounding_box_right": 0.325,
+          "class_score": 0.9,
+          "velocity": 0.1
+        },
+        {
+          "event_type": "motion_stop",
+          "offset": 10.25,
+          "bounding_box_top": 0.2,
+          "bounding_box_bottom": 0.4,
+          "bounding_box_left": 0.6,
+          "bounding_box_right": 0.8,
+          "class_score": 0.9
+        },
+        {
+          "event_type": "entered_zone",
+          "offset": 0.0,
+          "bounding_box_top": 0.2,
+          "bounding_box_bottom": 0.4,
+          "bounding_box_left": 0.1,
+          "bounding_box_right": 0.3,
+          "class_score": 0.9,
+          "position_1_x": 0.2,
+          "position_1_y": 0.4
+        }
+      ],
+      "feature": {
+        "offset": 36,
+        "duration": 36,
+        "observation_count": 145,
+        "start_x": 0.2,
+        "start_y": 0.3,
+        "end_x": 0.7,
+        "end_y": 0.3,
+        "average_image_speed": 0.013888888888888888,
+        "maximum_image_speed": 0.1
+      },
+      "anomalies": [
+        {
+          "anomaly_type": "entered_zone",
+          "offset": 0,
+          "observed_value": 1,
+          "threshold_value": null,
+          "score": 1,
+          "score_method": "rule_trigger",
+          "rule_version": "v1",
+          "baseline_id": null,
+          "zone_name": "Demo zone"
+        },
+        {
+          "anomaly_type": "significant_dwell_time",
+          "offset": 36,
+          "observed_value": 36,
+          "threshold_value": 35,
+          "score": 0.516807,
+          "score_method": "percentile",
+          "rule_version": "v1",
+          "zone_name": "Demo zone"
+        }
+      ],
+      "zone_dwell": {
+        "offset": 36,
+        "duration": 36,
+        "zone_name": "Demo zone"
+      }
+    },
+    {
+      "id": "car-299",
+      "channel_id": "1",
+      "object_type": "Car",
+      "events": [
+        {
+          "event_type": "near_other_track",
+          "offset": 0,
+          "bounding_box_top": 0.2,
+          "bounding_box_bottom": 0.4,
+          "bounding_box_left": 0.1,
+          "bounding_box_right": 0.3,
+          "class_score": 0.9,
+          "object_type_2": "Car",
+          "position_1_x": 0.2,
+          "position_1_y": 0.3,
+          "position_2_x": 0.2,
+          "position_2_y": 0.3,
+          "distance": 0.0
+        },
+        {
+          "event_type": "near_other_track",
+          "offset": 0,
+          "bounding_box_top": 0.2,
+          "bounding_box_bottom": 0.4,
+          "bounding_box_left": 0.1,
+          "bounding_box_right": 0.3,
+          "class_score": 0.9,
+          "object_type_2": "Car",
+          "position_1_x": 0.2,
+          "position_1_y": 0.3,
+          "position_2_x": 0.2,
+          "position_2_y": 0.3,
+          "distance": 0.0
+        },
+        {
+          "event_type": "near_other_track",
+          "offset": 0,
+          "bounding_box_top": 0.2,
+          "bounding_box_bottom": 0.4,
+          "bounding_box_left": 0.1,
+          "bounding_box_right": 0.3,
+          "class_score": 0.9,
+          "object_type_2": "Human",
+          "position_1_x": 0.2,
+          "position_1_y": 0.3,
+          "position_2_x": 0.2,
+          "position_2_y": 0.3,
+          "distance": 0.0
+        },
+        {
+          "event_type": "near_other_track",
+          "offset": 0,
+          "bounding_box_top": 0.2,
+          "bounding_box_bottom": 0.4,
+          "bounding_box_left": 0.1,
+          "bounding_box_right": 0.3,
+          "class_score": 0.9,
+          "object_type_2": "Human",
+          "position_1_x": 0.2,
+          "position_1_y": 0.3,
+          "position_2_x": 0.2,
+          "position_2_y": 0.3,
+          "distance": 0.0
+        },
+        {
+          "event_type": "near_other_track",
+          "offset": 0,
+          "bounding_box_top": 0.2,
+          "bounding_box_bottom": 0.4,
+          "bounding_box_left": 0.1,
+          "bounding_box_right": 0.3,
+          "class_score": 0.9,
+          "object_type_2": "Human",
+          "position_1_x": 0.2,
+          "position_1_y": 0.3,
+          "position_2_x": 0.2,
+          "position_2_y": 0.3,
+          "distance": 0.0
+        },
+        {
+          "event_type": "track_started",
+          "offset": 0,
+          "bounding_box_top": 0.2,
+          "bounding_box_bottom": 0.4,
+          "bounding_box_left": 0.1,
+          "bounding_box_right": 0.3,
+          "class_score": 0.9
+        },
+        {
+          "event_type": "track_ended",
+          "offset": 299,
+          "bounding_box_top": 0.2,
+          "bounding_box_bottom": 0.4,
+          "bounding_box_left": 0.1,
+          "bounding_box_right": 0.3,
+          "class_score": 0.9
+        },
+        {
+          "event_type": "entered_zone",
+          "offset": 0.0,
+          "bounding_box_top": 0.2,
+          "bounding_box_bottom": 0.4,
+          "bounding_box_left": 0.1,
+          "bounding_box_right": 0.3,
+          "class_score": 0.9,
+          "position_1_x": 0.2,
+          "position_1_y": 0.4
+        }
+      ],
+      "feature": {
+        "offset": 299,
+        "duration": 299,
+        "observation_count": 1197,
+        "start_x": 0.2,
+        "start_y": 0.3,
+        "end_x": 0.2,
+        "end_y": 0.3,
+        "average_image_speed": 0,
+        "maximum_image_speed": 0
+      },
+      "anomalies": [
+        {
+          "anomaly_type": "entered_zone",
+          "offset": 0,
+          "observed_value": 1,
+          "threshold_value": null,
+          "score": 1,
+          "score_method": "rule_trigger",
+          "rule_version": "v1",
+          "baseline_id": null,
+          "zone_name": "Demo zone"
+        }
+      ],
+      "zone_dwell": {
+        "offset": 299,
+        "duration": 299,
+        "zone_name": "Demo zone"
+      }
+    },
+    {
+      "id": "car-300",
+      "channel_id": "1",
+      "object_type": "Car",
+      "events": [
+        {
+          "event_type": "near_other_track",
+          "offset": 0,
+          "bounding_box_top": 0.2,
+          "bounding_box_bottom": 0.4,
+          "bounding_box_left": 0.1,
+          "bounding_box_right": 0.3,
+          "class_score": 0.9,
+          "object_type_2": "Car",
+          "position_1_x": 0.2,
+          "position_1_y": 0.3,
+          "position_2_x": 0.2,
+          "position_2_y": 0.3,
+          "distance": 0.0
+        },
+        {
+          "event_type": "near_other_track",
+          "offset": 0,
+          "bounding_box_top": 0.2,
+          "bounding_box_bottom": 0.4,
+          "bounding_box_left": 0.1,
+          "bounding_box_right": 0.3,
+          "class_score": 0.9,
+          "object_type_2": "Human",
+          "position_1_x": 0.2,
+          "position_1_y": 0.3,
+          "position_2_x": 0.2,
+          "position_2_y": 0.3,
+          "distance": 0.0
+        },
+        {
+          "event_type": "near_other_track",
+          "offset": 0,
+          "bounding_box_top": 0.2,
+          "bounding_box_bottom": 0.4,
+          "bounding_box_left": 0.1,
+          "bounding_box_right": 0.3,
+          "class_score": 0.9,
+          "object_type_2": "Human",
+          "position_1_x": 0.2,
+          "position_1_y": 0.3,
+          "position_2_x": 0.2,
+          "position_2_y": 0.3,
+          "distance": 0.0
+        },
+        {
+          "event_type": "near_other_track",
+          "offset": 0,
+          "bounding_box_top": 0.2,
+          "bounding_box_bottom": 0.4,
+          "bounding_box_left": 0.1,
+          "bounding_box_right": 0.3,
+          "class_score": 0.9,
+          "object_type_2": "Human",
+          "position_1_x": 0.2,
+          "position_1_y": 0.3,
+          "position_2_x": 0.2,
+          "position_2_y": 0.3,
+          "distance": 0.0
+        },
+        {
+          "event_type": "track_started",
+          "offset": 0,
+          "bounding_box_top": 0.2,
+          "bounding_box_bottom": 0.4,
+          "bounding_box_left": 0.1,
+          "bounding_box_right": 0.3,
+          "class_score": 0.9
+        },
+        {
+          "event_type": "track_ended",
+          "offset": 300,
+          "bounding_box_top": 0.2,
+          "bounding_box_bottom": 0.4,
+          "bounding_box_left": 0.1,
+          "bounding_box_right": 0.3,
+          "class_score": 0.9
+        },
+        {
+          "event_type": "entered_zone",
+          "offset": 0.0,
+          "bounding_box_top": 0.2,
+          "bounding_box_bottom": 0.4,
+          "bounding_box_left": 0.1,
+          "bounding_box_right": 0.3,
+          "class_score": 0.9,
+          "position_1_x": 0.2,
+          "position_1_y": 0.4
+        }
+      ],
+      "feature": {
+        "offset": 300,
+        "duration": 300,
+        "observation_count": 1201,
+        "start_x": 0.2,
+        "start_y": 0.3,
+        "end_x": 0.2,
+        "end_y": 0.3,
+        "average_image_speed": 0,
+        "maximum_image_speed": 0
+      },
+      "anomalies": [
+        {
+          "anomaly_type": "entered_zone",
+          "offset": 0,
+          "observed_value": 1,
+          "threshold_value": null,
+          "score": 1,
+          "score_method": "rule_trigger",
+          "rule_version": "v1",
+          "baseline_id": null,
+          "zone_name": "Demo zone"
+        }
+      ],
+      "zone_dwell": {
+        "offset": 300,
+        "duration": 300,
+        "zone_name": "Demo zone"
+      }
+    },
+    {
+      "id": "car-301",
+      "channel_id": "1",
+      "object_type": "Car",
+      "events": [
+        {
+          "event_type": "near_other_track",
+          "offset": 0,
+          "bounding_box_top": 0.2,
+          "bounding_box_bottom": 0.4,
+          "bounding_box_left": 0.1,
+          "bounding_box_right": 0.3,
+          "class_score": 0.9,
+          "object_type_2": "Human",
+          "position_1_x": 0.2,
+          "position_1_y": 0.3,
+          "position_2_x": 0.2,
+          "position_2_y": 0.3,
+          "distance": 0.0
+        },
+        {
+          "event_type": "near_other_track",
+          "offset": 0,
+          "bounding_box_top": 0.2,
+          "bounding_box_bottom": 0.4,
+          "bounding_box_left": 0.1,
+          "bounding_box_right": 0.3,
+          "class_score": 0.9,
+          "object_type_2": "Human",
+          "position_1_x": 0.2,
+          "position_1_y": 0.3,
+          "position_2_x": 0.2,
+          "position_2_y": 0.3,
+          "distance": 0.0
+        },
+        {
+          "event_type": "near_other_track",
+          "offset": 0,
+          "bounding_box_top": 0.2,
+          "bounding_box_bottom": 0.4,
+          "bounding_box_left": 0.1,
+          "bounding_box_right": 0.3,
+          "class_score": 0.9,
+          "object_type_2": "Human",
+          "position_1_x": 0.2,
+          "position_1_y": 0.3,
+          "position_2_x": 0.2,
+          "position_2_y": 0.3,
+          "distance": 0.0
+        },
+        {
+          "event_type": "track_started",
+          "offset": 0,
+          "bounding_box_top": 0.2,
+          "bounding_box_bottom": 0.4,
+          "bounding_box_left": 0.1,
+          "bounding_box_right": 0.3,
+          "class_score": 0.9
+        },
+        {
+          "event_type": "track_ended",
+          "offset": 301,
+          "bounding_box_top": 0.2,
+          "bounding_box_bottom": 0.4,
+          "bounding_box_left": 0.1,
+          "bounding_box_right": 0.3,
+          "class_score": 0.9
+        },
+        {
+          "event_type": "entered_zone",
+          "offset": 0.0,
+          "bounding_box_top": 0.2,
+          "bounding_box_bottom": 0.4,
+          "bounding_box_left": 0.1,
+          "bounding_box_right": 0.3,
+          "class_score": 0.9,
+          "position_1_x": 0.2,
+          "position_1_y": 0.4
+        }
+      ],
+      "feature": {
+        "offset": 301,
+        "duration": 301,
+        "observation_count": 1205,
+        "start_x": 0.2,
+        "start_y": 0.3,
+        "end_x": 0.2,
+        "end_y": 0.3,
+        "average_image_speed": 0,
+        "maximum_image_speed": 0
+      },
+      "anomalies": [
+        {
+          "anomaly_type": "entered_zone",
+          "offset": 0,
+          "observed_value": 1,
+          "threshold_value": null,
+          "score": 1,
+          "score_method": "rule_trigger",
+          "rule_version": "v1",
+          "baseline_id": null,
+          "zone_name": "Demo zone"
+        },
+        {
+          "anomaly_type": "unusual_stationary_vehicle",
+          "offset": 301,
+          "observed_value": 301,
+          "threshold_value": 300,
+          "score": 0.501862,
+          "score_method": "percentile",
+          "rule_version": "v1",
+          "zone_name": "Demo zone"
+        }
+      ],
+      "zone_dwell": {
+        "offset": 301,
+        "duration": 301,
+        "zone_name": "Demo zone"
+      }
+    },
+    {
+      "id": "head-34",
+      "channel_id": "1",
+      "object_type": "Head",
+      "baselines": false,
+      "events": [
+        {
+          "event_type": "track_started",
+          "offset": 0,
+          "bounding_box_top": 0.2,
+          "bounding_box_bottom": 0.4,
+          "bounding_box_left": 0.1,
+          "bounding_box_right": 0.3,
+          "class_score": 0.9
+        },
+        {
+          "event_type": "track_ended",
+          "offset": 34,
+          "bounding_box_top": 0.2,
+          "bounding_box_bottom": 0.4,
+          "bounding_box_left": 0.1,
+          "bounding_box_right": 0.3,
+          "class_score": 0.9
+        }
+      ],
+      "feature": {
+        "offset": 34,
+        "duration": 34,
+        "observation_count": 137,
+        "start_x": 0.2,
+        "start_y": 0.3,
+        "end_x": 0.2,
+        "end_y": 0.3,
+        "average_image_speed": 0,
+        "maximum_image_speed": 0
+      },
+      "anomalies": []
+    },
+    {
+      "id": "head-35",
+      "channel_id": "1",
+      "object_type": "Head",
+      "baselines": false,
+      "events": [
+        {
+          "event_type": "track_started",
+          "offset": 0,
+          "bounding_box_top": 0.2,
+          "bounding_box_bottom": 0.4,
+          "bounding_box_left": 0.1,
+          "bounding_box_right": 0.3,
+          "class_score": 0.9
+        },
+        {
+          "event_type": "track_ended",
+          "offset": 35,
+          "bounding_box_top": 0.2,
+          "bounding_box_bottom": 0.4,
+          "bounding_box_left": 0.1,
+          "bounding_box_right": 0.3,
+          "class_score": 0.9
+        }
+      ],
+      "feature": {
+        "offset": 35,
+        "duration": 35,
+        "observation_count": 141,
+        "start_x": 0.2,
+        "start_y": 0.3,
+        "end_x": 0.2,
+        "end_y": 0.3,
+        "average_image_speed": 0,
+        "maximum_image_speed": 0
+      },
+      "anomalies": []
+    },
+    {
+      "id": "head-36",
+      "channel_id": "1",
+      "object_type": "Head",
+      "baselines": false,
+      "events": [
+        {
+          "event_type": "track_started",
+          "offset": 0,
+          "bounding_box_top": 0.2,
+          "bounding_box_bottom": 0.4,
+          "bounding_box_left": 0.1,
+          "bounding_box_right": 0.3,
+          "class_score": 0.9
+        },
+        {
+          "event_type": "track_ended",
+          "offset": 36,
+          "bounding_box_top": 0.2,
+          "bounding_box_bottom": 0.4,
+          "bounding_box_left": 0.1,
+          "bounding_box_right": 0.3,
+          "class_score": 0.9
+        }
+      ],
+      "feature": {
+        "offset": 36,
+        "duration": 36,
+        "observation_count": 145,
+        "start_x": 0.2,
+        "start_y": 0.3,
+        "end_x": 0.2,
+        "end_y": 0.3,
+        "average_image_speed": 0,
+        "maximum_image_speed": 0
+      },
+      "anomalies": []
+    },
+    {
+      "id": "human-accel",
+      "channel_id": "1",
+      "object_type": "Human",
+      "events": [
+        {
+          "event_type": "track_started",
+          "offset": 0,
+          "bounding_box_top": 0.05,
+          "bounding_box_bottom": 0.15,
+          "bounding_box_left": 0.05,
+          "bounding_box_right": 0.1,
+          "class_score": 0.9
+        },
+        {
+          "event_type": "acceleration_of_object",
+          "offset": 3,
+          "bounding_box_top": 0.77,
+          "bounding_box_bottom": 0.87,
+          "bounding_box_left": 0.77,
+          "bounding_box_right": 0.82,
+          "class_score": 0.9,
+          "acceleration": 0.339411,
+          "velocity": 0.59397
+        },
+        {
+          "event_type": "velocity_of_object",
+          "offset": 2.75,
+          "bounding_box_top": 0.62,
+          "bounding_box_bottom": 0.72,
+          "bounding_box_left": 0.62,
+          "bounding_box_right": 0.67,
+          "class_score": 0.9,
+          "velocity": 0.848528,
+          "velocity_x": 0.6,
+          "velocity_y": 0.6,
+          "position_1_x": 0.645,
+          "position_1_y": 0.67
+        },
+        {
+          "event_type": "acceleration_of_object",
+          "offset": 3.25,
+          "bounding_box_top": 0.7825,
+          "bounding_box_bottom": 0.8825,
+          "bounding_box_left": 0.7825,
+          "bounding_box_right": 0.8325,
+          "class_score": 0.9,
+          "acceleration": -0.777817,
+          "velocity": 0.459619
+        },
+        {
+          "event_type": "track_ended",
+          "offset": 4,
+          "bounding_box_top": 0.82,
+          "bounding_box_bottom": 0.92,
+          "bounding_box_left": 0.82,
+          "bounding_box_right": 0.87,
+          "class_score": 0.9
+        },
+        {
+          "event_type": "entered_zone",
+          "offset": 2.25,
+          "bounding_box_top": 0.32,
+          "bounding_box_bottom": 0.42,
+          "bounding_box_left": 0.32,
+          "bounding_box_right": 0.37,
+          "class_score": 0.9,
+          "position_1_x": 0.345,
+          "position_1_y": 0.42
+        },
+        {
+          "event_type": "exited_zone",
+          "offset": 2.5,
+          "bounding_box_top": 0.47,
+          "bounding_box_bottom": 0.57,
+          "bounding_box_left": 0.47,
+          "bounding_box_right": 0.52,
+          "class_score": 0.9,
+          "position_1_x": 0.495,
+          "position_1_y": 0.57
+        }
+      ],
+      "feature": {
+        "offset": 4,
+        "duration": 4,
+        "observation_count": 17,
+        "start_x": 0.075,
+        "start_y": 0.1,
+        "end_x": 0.845,
+        "end_y": 0.87,
+        "average_image_speed": 0.272236,
+        "maximum_image_speed": 0.848528
+      },
+      "anomalies": [
+        {
+          "anomaly_type": "sudden_movement",
+          "offset": 3,
+          "observed_value": 0.339411,
+          "threshold_value": 0.13,
+          "score": 1,
+          "score_method": "percentile",
+          "rule_version": "v1"
+        },
+        {
+          "anomaly_type": "fast_movement",
+          "offset": 2.75,
+          "observed_value": 0.8485281289944978,
+          "threshold_value": 0.45,
+          "score": 1,
+          "score_method": "percentile",
+          "rule_version": "v1"
+        },
+        {
+          "anomaly_type": "entered_zone",
+          "offset": 2.25,
+          "observed_value": 1,
+          "threshold_value": null,
+          "score": 1,
+          "score_method": "rule_trigger",
+          "rule_version": "v1",
+          "baseline_id": null,
+          "zone_name": "Demo zone"
+        },
+        {
+          "anomaly_type": "exited_zone",
+          "offset": 2.5,
+          "observed_value": 1,
+          "threshold_value": null,
+          "score": 1,
+          "score_method": "rule_trigger",
+          "rule_version": "v1",
+          "baseline_id": null,
+          "zone_name": "Demo zone"
+        }
+      ],
+      "zone_dwell": {
+        "offset": 4,
+        "duration": 0.25,
+        "zone_name": "Demo zone"
+      }
+    },
+    {
+      "id": "car-turn",
+      "channel_id": "1",
+      "object_type": "Car",
+      "events": [
+        {
+          "event_type": "track_started",
+          "offset": 0,
+          "bounding_box_top": 0.1,
+          "bounding_box_bottom": 0.2,
+          "bounding_box_left": 0.1,
+          "bounding_box_right": 0.3,
+          "class_score": 0.9
+        },
+        {
+          "event_type": "velocity_of_object",
+          "offset": 1.75,
+          "bounding_box_top": 0.1,
+          "bounding_box_bottom": 0.2,
+          "bounding_box_left": 0.625,
+          "bounding_box_right": 0.825,
+          "class_score": 0.9,
+          "velocity": 0.3,
+          "velocity_x": 0.3,
+          "velocity_y": 0,
+          "position_1_x": 0.725,
+          "position_1_y": 0.15
+        },
+        {
+          "event_type": "sharp_turn",
+          "offset": 2.25,
+          "bounding_box_top": 0.175,
+          "bounding_box_bottom": 0.275,
+          "bounding_box_left": 0.7,
+          "bounding_box_right": 0.9,
+          "class_score": 0.9,
+          "angular_change": 45.000023
+        },
+        {
+          "event_type": "track_ended",
+          "offset": 4,
+          "bounding_box_top": 0.7,
+          "bounding_box_bottom": 0.8,
+          "bounding_box_left": 0.7,
+          "bounding_box_right": 0.9,
+          "class_score": 0.9
+        }
+      ],
+      "feature": {
+        "offset": 4,
+        "duration": 4,
+        "observation_count": 17,
+        "start_x": 0.2,
+        "start_y": 0.15,
+        "end_x": 0.8,
+        "end_y": 0.75,
+        "average_image_speed": 0.3,
+        "maximum_image_speed": 0.3
+      },
+      "anomalies": [
+        {
+          "anomaly_type": "sudden_direction_change",
+          "offset": 2.25,
+          "observed_value": 2.16100005482929,
+          "threshold_value": 1.8,
+          "score": 0.6504166895122042,
+          "score_method": "percentile",
+          "rule_version": "v1"
+        }
+      ]
+    },
+    {
+      "id": "human-dash",
+      "channel_id": "1",
+      "object_type": "Human",
+      "events": [
+        {
+          "event_type": "track_started",
+          "offset": 119
+        },
+        {
+          "event_type": "acceleration_of_object",
+          "offset": 122.25,
+          "acceleration": 0.5499719409228703,
+          "velocity": 0.8249579113843054
+        },
+        {
+          "event_type": "velocity_of_object",
+          "offset": 122.25,
+          "velocity": 2.4748737341529163,
+          "velocity_x": 1.75,
+          "velocity_y": 1.75,
+          "position_1_x": 0.9375,
+          "position_1_y": 0.9375
+        },
+        {
+          "event_type": "acceleration_of_object",
+          "offset": 122.75,
+          "acceleration": -4.949747468305833,
+          "velocity": 0
+        },
+        {
+          "event_type": "track_ended",
+          "offset": 124
+        }
+      ],
+      "feature": {
+        "offset": 124,
+        "duration": 5,
+        "observation_count": 21,
+        "start_x": 0.0625,
+        "start_y": 0.0625,
+        "end_x": 0.9375,
+        "end_y": 0.9375,
+        "average_image_speed": 0.24748737341529164,
+        "maximum_image_speed": 4.949747468305833
+      },
+      "anomalies": [
+        {
+          "anomaly_type": "sudden_movement",
+          "offset": 122.25,
+          "observed_value": 0.5499719409228703,
+          "threshold_value": 0.13,
+          "score": 1,
+          "score_method": "percentile",
+          "rule_version": "v1"
+        },
+        {
+          "anomaly_type": "fast_movement",
+          "offset": 122.25,
+          "observed_value": 2.4748737341529163,
+          "threshold_value": 0.45,
+          "score": 1,
+          "score_method": "percentile",
+          "rule_version": "v1"
+        },
+        {
+          "anomaly_type": "suspected_collision",
+          "offset": 122.75,
+          "observed_value": 4.949747468305833,
+          "threshold_value": 0.25,
+          "score": 1,
+          "score_method": "percentile",
+          "rule_version": "v2"
+        }
+      ]
+    },
+    {
+      "id": "car-meet",
+      "channel_id": "1",
+      "object_type": "Car",
+      "events": [
+        {
+          "event_type": "track_started",
+          "offset": 121,
+          "bounding_box_top": 0.90625,
+          "bounding_box_bottom": 0.96875,
+          "bounding_box_left": 0.90625,
+          "bounding_box_right": 0.96875,
+          "class_score": 0.9
+        },
+        {
+          "event_type": "near_other_track",
+          "offset": 122.25,
+          "bounding_box_top": 0.90625,
+          "bounding_box_bottom": 0.96875,
+          "bounding_box_left": 0.90625,
+          "bounding_box_right": 0.96875,
+          "class_score": 0.9,
+          "object_type_2": "Human",
+          "position_1_x": 0.9375,
+          "position_1_y": 0.9375,
+          "position_2_x": 0.9375,
+          "position_2_y": 0.9375,
+          "distance": 0.0
+        },
+        {
+          "event_type": "track_ended",
+          "offset": 124,
+          "bounding_box_top": 0.90625,
+          "bounding_box_bottom": 0.96875,
+          "bounding_box_left": 0.90625,
+          "bounding_box_right": 0.96875,
+          "class_score": 0.9
+        }
+      ],
+      "feature": {
+        "offset": 124,
+        "duration": 3,
+        "observation_count": 13,
+        "start_x": 0.9375,
+        "start_y": 0.9375,
+        "end_x": 0.9375,
+        "end_y": 0.9375,
+        "average_image_speed": 0,
+        "maximum_image_speed": 0
+      },
+      "anomalies": []
+    },
+    {
+      "id": "human-bag",
+      "channel_id": "1",
+      "object_type": "Human",
+      "events": [
+        {
+          "event_type": "track_started",
+          "offset": 124
+        },
+        {
+          "event_type": "bag_picked_up",
+          "offset": 127.75,
+          "pickup_position_x": 0.125,
+          "pickup_position_y": 0.75
+        },
+        {
+          "event_type": "motion_start",
+          "offset": 128.25,
+          "velocity": 0.25
+        },
+        {
+          "event_type": "velocity_of_object",
+          "offset": 128.5,
+          "velocity": 0.25,
+          "velocity_x": 0.25,
+          "velocity_y": 0,
+          "position_1_x": 0.25,
+          "position_1_y": 0.75
+        },
+        {
+          "event_type": "motion_stop",
+          "offset": 129.25
+        },
+        {
+          "event_type": "acceleration_of_object",
+          "offset": 129.25,
+          "acceleration": -0.25,
+          "velocity": 0.125
+        },
+        {
+          "event_type": "bag_left",
+          "offset": 133,
+          "detachment_offset": 128,
+          "detachment_position_x": 0.125,
+          "detachment_position_y": 0.75,
+          "current_human_position_x": 0.375,
+          "current_human_position_y": 0.75
+        },
+        {
+          "event_type": "track_ended",
+          "offset": 134
+        }
+      ],
+      "feature": {
+        "offset": 134,
+        "duration": 10,
+        "observation_count": 41,
+        "start_x": 0.125,
+        "start_y": 0.75,
+        "end_x": 0.375,
+        "end_y": 0.75,
+        "average_image_speed": 0.025,
+        "maximum_image_speed": 0.25
+      },
+      "anomalies": [
+        {
+          "anomaly_type": "bag_picked_up",
+          "offset": 127.75,
+          "observed_value": 1,
+          "threshold_value": null,
+          "score": 1,
+          "score_method": "rule_trigger",
+          "rule_version": "v1",
+          "baseline_id": null
+        },
+        {
+          "anomaly_type": "unattended_item",
+          "offset": 133,
+          "observed_value": 1,
+          "threshold_value": null,
+          "score": 1,
+          "score_method": "rule_trigger",
+          "rule_version": "v1",
+          "baseline_id": null
+        }
+      ]
+    }
+  ],
+  "camera_events": [
+    {
+      "channel_id": "1",
+      "object_type": "Car",
+      "event_type": "zone_object_count",
+      "offset": 0.0,
+      "object_count": 3.0
+    },
+    {
+      "channel_id": "1",
+      "object_type": "Car",
+      "event_type": "zone_object_count",
+      "offset": 299.0,
+      "object_count": 2.0
+    },
+    {
+      "channel_id": "1",
+      "object_type": "Car",
+      "event_type": "zone_object_count",
+      "offset": 300.0,
+      "object_count": 1.0
+    },
+    {
+      "channel_id": "1",
+      "object_type": "Car",
+      "event_type": "zone_object_count",
+      "offset": 301.0,
+      "object_count": 0.0
+    },
+    {
+      "channel_id": "1",
+      "object_type": "Human",
+      "event_type": "zone_object_count",
+      "offset": 0.0,
+      "object_count": 3.0
+    },
+    {
+      "channel_id": "1",
+      "object_type": "Human",
+      "event_type": "zone_object_count",
+      "offset": 2.25,
+      "object_count": 4.0
+    },
+    {
+      "channel_id": "1",
+      "object_type": "Human",
+      "event_type": "zone_object_count",
+      "offset": 2.5,
+      "object_count": 3.0
+    },
+    {
+      "channel_id": "1",
+      "object_type": "Human",
+      "event_type": "zone_object_count",
+      "offset": 34.0,
+      "object_count": 2.0
+    },
+    {
+      "channel_id": "1",
+      "object_type": "Human",
+      "event_type": "zone_object_count",
+      "offset": 35.0,
+      "object_count": 1.0
+    },
+    {
+      "channel_id": "1",
+      "object_type": "Human",
+      "event_type": "zone_object_count",
+      "offset": 36.0,
+      "object_count": 0.0
+    }
+  ]
+}
