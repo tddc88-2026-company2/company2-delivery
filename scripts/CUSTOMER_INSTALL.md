@@ -72,9 +72,9 @@ If a setup step fails, see [retry setup](#retry-setup).
 
 ### Build and install in an ARM64 VM
 
-On an Apple Silicon Mac with Docker and Buildx, run this from the extracted
-release to build the application images and boot an ARM64 Ubuntu guest with
-hardware acceleration:
+On an Apple Silicon Mac with Docker and Buildx, start Docker and wait until
+its engine is running, then run this from the extracted release to build the
+application images and boot an ARM64 Ubuntu guest with hardware acceleration:
 
 ```sh
 python3 scripts/customer_install.py setup --target vm --images build --platform linux/arm64
