@@ -20,18 +20,13 @@ SBOMs, collected third-party notices and their review status under `third-party/
 
 3. Download the archive and its checksum into that folder.
 
-   If you have the GitHub CLI, run this command to download both files, then
-   continue to step 4.
+   Run this command to download both files, then continue to step 4. No
+   GitHub account is needed.
 
    ```sh
-   gh release download "$TAG" --repo tddc88-2026-company2/company2-delivery \
-     --pattern "$ARCHIVE" --pattern "$ARCHIVE.sha256"
+   BASE="https://github.com/tddc88-2026-company2/company2-delivery/releases/download/$TAG"
+   curl -fLO "$BASE/$ARCHIVE" -fLO "$BASE/$ARCHIVE.sha256"
    ```
-
-   For a browser download, open **Assets** and save `company2-delivery-TAG.tar.gz`
-   and `company2-delivery-TAG.tar.gz.sha256` to the download folder. If the
-   browser saved a `.tar` file, download the original `.tar.gz` again with
-   automatic extraction disabled so you can verify its checksum.
 
 4. Verify and extract the archive using **one** of these blocks. Extraction only
    runs after the checksum passes. If it fails, download both assets again.

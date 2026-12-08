@@ -7,16 +7,16 @@
   },
   "namespace": "analytics-system",
   "release": {
-    "tag": "v1.0.0-rc.287123.884313",
-    "commit": "8d002e2d9233128189e314ebcf649b993e64afcc"
+    "tag": "v1.0.0-rc.287145.884426",
+    "commit": "c7ef240f6506ec00af39bb85c301ea00026feec4"
   },
   "images": {
-    "part1": "ghcr.io/tddc88-2026-company2/company2-delivery-part1@sha256:fb245dd0bd7c35786c463128c96c48a15584baef8668874feb3f4eaf120916f6",
-    "part2": "ghcr.io/tddc88-2026-company2/company2-delivery-part2@sha256:042b846eaf06aeb3a2c6a0a7d1c85ffdeca70b62e15b84fe0d6e5a01fd040668",
-    "part3": "ghcr.io/tddc88-2026-company2/company2-delivery-part3@sha256:8c484284b08fa7a3d99711f5060482a38e2f3c5fa09f93889fc8b89e88ea6e8b",
-    "frontend": "ghcr.io/tddc88-2026-company2/company2-delivery-frontend@sha256:0e838a5c88dd6dd5b93fa48e7305254af5c27e1c07f2481dd7f731fed487a934",
-    "video-service": "ghcr.io/tddc88-2026-company2/company2-delivery-video-service@sha256:8705586ed9c912ccab24cef1c796064ef9a9b61967d3e3abe0fdc0c123113717",
-    "ingestion": "ghcr.io/tddc88-2026-company2/company2-delivery-ingestion@sha256:1b8dc996fc04b1194a84d23bbc5542965f931539df10f6f4fd52993725dd92be",
+    "part1": "ghcr.io/tddc88-2026-company2/company2-delivery-part1@sha256:f680850c7c91a83f588d9e4e03a098dad820471bcba7e3e440c9ecfb58d2a4df",
+    "part2": "ghcr.io/tddc88-2026-company2/company2-delivery-part2@sha256:3e1a205feb7841911939995359caa94c99f556b403bfaad78670672a7d08622b",
+    "part3": "ghcr.io/tddc88-2026-company2/company2-delivery-part3@sha256:b3aad46898b67fa8eb36d4779ad7498a66471e3ae4b6b3b64db0d26bedd2c8e1",
+    "frontend": "ghcr.io/tddc88-2026-company2/company2-delivery-frontend@sha256:c115726067aaf0b868e32f2582c76acba00217ec737754eef3bc5186f0efdfda",
+    "video-service": "ghcr.io/tddc88-2026-company2/company2-delivery-video-service@sha256:8959a6cf4aeccea3a47a2a029f362b388d6122fddae1fda2af8942da0e258bbb",
+    "ingestion": "ghcr.io/tddc88-2026-company2/company2-delivery-ingestion@sha256:9cde3588c8c608be1936d8e6fd437e6eba5d0ddff59766052a55485d17156ded",
     "postgres": "timescale/timescaledb:latest-pg15@sha256:6343bdc87ca132c6b53acb26113a6bad1821d188fa39975a745f32ddd9757634",
     "influxdb": "influxdb:2.7@sha256:b8d940ca9376f85118260f5b6bd236b8a00b1749c3350c5578d4cde8e27f31f2"
   },
