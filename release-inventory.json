@@ -1,43 +1,43 @@
 {
-  "version": "v1.0.0-rc.287002.883725",
-  "source_commit": "c4291c41fcbadb9fbb4c133cbfe5e99306e6366b",
+  "version": "v1.0.0-rc.287048.883919",
+  "source_commit": "30b40cc671bc13a483555fb3e1da2c84a1d6d556",
   "platform": "linux/amd64",
   "images": {
     "part1": {
-      "source": "gitlab.liu.se:5000/tddc88-2026/company2/delivery/part1:c4291c41fcbadb9fbb4c133cbfe5e99306e6366b-287002",
-      "digest": "sha256:bcc2d2f0e3174b02ddb1fe7d8b1a62addb37b5debbd6243577363409f5af0efb",
-      "reference": "ghcr.io/tddc88-2026-company2/company2-delivery-part1@sha256:bcc2d2f0e3174b02ddb1fe7d8b1a62addb37b5debbd6243577363409f5af0efb",
-      "tag": "ghcr.io/tddc88-2026-company2/company2-delivery-part1:v1.0.0-rc.287002.883725"
+      "source": "gitlab.liu.se:5000/tddc88-2026/company2/delivery/part1:30b40cc671bc13a483555fb3e1da2c84a1d6d556-287048",
+      "digest": "sha256:330c9e8913edc518dafb4386a52ef61790be59de0c858fd5af6776a1c8d0bf73",
+      "reference": "ghcr.io/tddc88-2026-company2/company2-delivery-part1@sha256:330c9e8913edc518dafb4386a52ef61790be59de0c858fd5af6776a1c8d0bf73",
+      "tag": "ghcr.io/tddc88-2026-company2/company2-delivery-part1:v1.0.0-rc.287048.883919"
     },
     "part2": {
-      "source": "gitlab.liu.se:5000/tddc88-2026/company2/delivery/part2:c4291c41fcbadb9fbb4c133cbfe5e99306e6366b-287002",
-      "digest": "sha256:4d75e0328ce6850bc571ca808f0a40ea6273d40537005a08180f02a52bf5ec6a",
-      "reference": "ghcr.io/tddc88-2026-company2/company2-delivery-part2@sha256:4d75e0328ce6850bc571ca808f0a40ea6273d40537005a08180f02a52bf5ec6a",
-      "tag": "ghcr.io/tddc88-2026-company2/company2-delivery-part2:v1.0.0-rc.287002.883725"
+      "source": "gitlab.liu.se:5000/tddc88-2026/company2/delivery/part2:30b40cc671bc13a483555fb3e1da2c84a1d6d556-287048",
+      "digest": "sha256:cdee6568e7b8f7f9fd8e056034efd000588deaac4b4a2aef61b9a2c68656c0bf",
+      "reference": "ghcr.io/tddc88-2026-company2/company2-delivery-part2@sha256:cdee6568e7b8f7f9fd8e056034efd000588deaac4b4a2aef61b9a2c68656c0bf",
+      "tag": "ghcr.io/tddc88-2026-company2/company2-delivery-part2:v1.0.0-rc.287048.883919"
     },
     "part3": {
-      "source": "gitlab.liu.se:5000/tddc88-2026/company2/delivery/part3:c4291c41fcbadb9fbb4c133cbfe5e99306e6366b-287002",
-      "digest": "sha256:650be72e1c0aa204df9f3f8f7bf9178685609f857433a5b89413c75fec68d264",
-      "reference": "ghcr.io/tddc88-2026-company2/company2-delivery-part3@sha256:650be72e1c0aa204df9f3f8f7bf9178685609f857433a5b89413c75fec68d264",
-      "tag": "ghcr.io/tddc88-2026-company2/company2-delivery-part3:v1.0.0-rc.287002.883725"
+      "source": "gitlab.liu.se:5000/tddc88-2026/company2/delivery/part3:30b40cc671bc13a483555fb3e1da2c84a1d6d556-287048",
+      "digest": "sha256:1766d60b50bbf05998ff14cb094740b1836882c724af8c73fcec992ebcb6d52f",
+      "reference": "ghcr.io/tddc88-2026-company2/company2-delivery-part3@sha256:1766d60b50bbf05998ff14cb094740b1836882c724af8c73fcec992ebcb6d52f",
+      "tag": "ghcr.io/tddc88-2026-company2/company2-delivery-part3:v1.0.0-rc.287048.883919"
     },
     "frontend": {
-      "source": "gitlab.liu.se:5000/tddc88-2026/company2/delivery/frontend:c4291c41fcbadb9fbb4c133cbfe5e99306e6366b-287002",
-      "digest": "sha256:f07bfb50220732488f92d37fd3c51282609fb8602d71a3f06566633282fd83f6",
-      "reference": "ghcr.io/tddc88-2026-company2/company2-delivery-frontend@sha256:f07bfb50220732488f92d37fd3c51282609fb8602d71a3f06566633282fd83f6",
-      "tag": "ghcr.io/tddc88-2026-company2/company2-delivery-frontend:v1.0.0-rc.287002.883725"
+      "source": "gitlab.liu.se:5000/tddc88-2026/company2/delivery/frontend:30b40cc671bc13a483555fb3e1da2c84a1d6d556-287048",
+      "digest": "sha256:09ec86c4ef9a9cd3c06922dfb84d49ef71686113ca6a2bded72aabf13595b63b",
+      "reference": "ghcr.io/tddc88-2026-company2/company2-delivery-frontend@sha256:09ec86c4ef9a9cd3c06922dfb84d49ef71686113ca6a2bded72aabf13595b63b",
+      "tag": "ghcr.io/tddc88-2026-company2/company2-delivery-frontend:v1.0.0-rc.287048.883919"
     },
     "video-service": {
-      "source": "gitlab.liu.se:5000/tddc88-2026/company2/delivery/video-service:c4291c41fcbadb9fbb4c133cbfe5e99306e6366b-287002",
-      "digest": "sha256:7bc5aca63960bd94e4c5337764e339dbfe2e9c213062b5db2c584c3d6dd2881b",
-      "reference": "ghcr.io/tddc88-2026-company2/company2-delivery-video-service@sha256:7bc5aca63960bd94e4c5337764e339dbfe2e9c213062b5db2c584c3d6dd2881b",
-      "tag": "ghcr.io/tddc88-2026-company2/company2-delivery-video-service:v1.0.0-rc.287002.883725"
+      "source": "gitlab.liu.se:5000/tddc88-2026/company2/delivery/video-service:30b40cc671bc13a483555fb3e1da2c84a1d6d556-287048",
+      "digest": "sha256:8d38c5016d7622efc6b80a46f545f9a78f50048234a0a08f11a5252ef435b57d",
+      "reference": "ghcr.io/tddc88-2026-company2/company2-delivery-video-service@sha256:8d38c5016d7622efc6b80a46f545f9a78f50048234a0a08f11a5252ef435b57d",
+      "tag": "ghcr.io/tddc88-2026-company2/company2-delivery-video-service:v1.0.0-rc.287048.883919"
     },
     "ingestion": {
-      "source": "gitlab.liu.se:5000/tddc88-2026/company2/delivery/ingestion:c4291c41fcbadb9fbb4c133cbfe5e99306e6366b-287002",
-      "digest": "sha256:3e3f2348431d9486504d063df9566999e4f1b738ed0f20136e0c25e47af937ce",
-      "reference": "ghcr.io/tddc88-2026-company2/company2-delivery-ingestion@sha256:3e3f2348431d9486504d063df9566999e4f1b738ed0f20136e0c25e47af937ce",
-      "tag": "ghcr.io/tddc88-2026-company2/company2-delivery-ingestion:v1.0.0-rc.287002.883725"
+      "source": "gitlab.liu.se:5000/tddc88-2026/company2/delivery/ingestion:30b40cc671bc13a483555fb3e1da2c84a1d6d556-287048",
+      "digest": "sha256:977b9420776c2bf406107b31034314ddf035b82e90e8e0de3fc4cd5b49dd9388",
+      "reference": "ghcr.io/tddc88-2026-company2/company2-delivery-ingestion@sha256:977b9420776c2bf406107b31034314ddf035b82e90e8e0de3fc4cd5b49dd9388",
+      "tag": "ghcr.io/tddc88-2026-company2/company2-delivery-ingestion:v1.0.0-rc.287048.883919"
     },
     "postgres": {
       "reference": "timescale/timescaledb:latest-pg15@sha256:6343bdc87ca132c6b53acb26113a6bad1821d188fa39975a745f32ddd9757634",
@@ -52,9 +52,9 @@
     ".gitignore": "9fffbd9b681ecdade9376b1096bb569d72378423d63ce1b4d82d0c4c8dbebf66",
     "BUILD.md": "98772c7caef405d0ddd24bef343192e69704988b8abe7d154832241eef464f61",
     "LICENSE": "0abe2618be97131caf347155aafc5e957e77c462383ccfb0ae41ac3bb4f60ccc",
-    "README.md": "c17feab241d067a38c4ba28d8880b4efa81ed68bbd48105006b40e014a64c294",
-    "RELEASE_NOTES.md": "b5ac01fec17077c970e22e3465d3e62f0da36570721f8c7a606476df0446d4a6",
-    "THIRD_PARTY_NOTICES.md": "977cd36a250a7803de619a740208bdb9473ab1feec26127df2525bb330fa1e4f",
+    "README.md": "057d54c4163c5dfa2a1a1f226586e700d588d6b1e5b4a4870f32e1c03dc94a27",
+    "RELEASE_NOTES.md": "40dd4bb92c06e38ac38555ff040087ebd6c68c5839786480f94c6ba8bd9013e4",
+    "THIRD_PARTY_NOTICES.md": "7f6aae196ba0735d6d5a55a075977768384f9cf1e5cedf03401a584c2db0c098",
     "demo/README.md": "74d5f1629750f72231fc9abf70d50bfe9c310e73ffe73a678c473160290afe0d",
     "demo/expectations.json": "64e752963bdd8e8274be56c662ccdf6f9b4cffddf3fc1cc94ef3c60c60a1f912",
     "demo/generate.py": "3827deac084fffe15d22547e01d3e679099a4f58074164e5bd01aea1dd39c6ad",
@@ -604,10 +604,10 @@
     "proto/part3-video_service/part3_video.proto": "6ec0e42d04b9e77fc98ea60fa565fbe26c2951b1596810c4157ebacda4a007ac",
     "proto/part3-video_service/part3_video_contract_test.go": "4bffdaa6127fb3df12c57cd157b5149662cad41b1b727529533f524dd1a23abf",
     "proto/part3-video_service/part3_video_grpc.pb.go": "f7d30d411ef20c66b613a41fa51ed541a26d14a14af7a865a07a856f56b48965",
-    "scripts/CUSTOMER_INSTALL.md": "60dd7e186a17e3a0081af608456312e4b382e7f251ed9ebb5ccfa9b665018d67",
+    "scripts/CUSTOMER_INSTALL.md": "58d0c20ec605c5455242c0524bbea2870b8df1fce2da54cc20c57f3832a74308",
     "scripts/course_influx_reader.py": "a73964c13959e913c6fe757a43a3cab8ee10dce7c013312ed2b34aeb0d291349",
     "scripts/customer-build-recipes.txt": "4a8fc658e80f5aa450ef777a1e0b28eb9513e5586c94272e788d51bc4023fb05",
-    "scripts/customer-config.example.json": "8a9f5580bab499eee8a3c4d173182a00fcafb4584d6347ae5a3a7292937dc4c4",
+    "scripts/customer-config.example.json": "e087359997a0f54cbeba6aa1089acf9cd104eb7173f80fa6b1b9371997edda79",
     "scripts/customer-nginx.conf": "7540e7e992db154879dabdf58fc4c5a8e0ea3d17540d0a244b605df75c162181",
     "scripts/customer_build.py": "4af5bb175334badf6b2b446579d62d1cbb12b0b872c7d0eef38b24dac48d1c22",
     "scripts/customer_install.py": "ad9d587744c01c18ed1e2cd1c032a5c46497cd30dc0c5205d8bf6aa86c4dffea",
@@ -624,8 +624,8 @@
     "scripts/tests/test_customer_vm.py": "1fae380ff7ec72718f2948aaed0cd23b0ef1b5120d1525e3b17e8dca1fc808d4",
     "scripts/validate_demo.py": "c77cf364caa800b55cc4efac30c1365eb9cd990b411ec4b188635bdc4199ef4f",
     "third-party/notices.tar.gz": "6d1f5ad423e572f543d79184c89654389acd292a86e75fdba1379ec8d3acea4d",
-    "third-party/review.json": "c794fa20968ae4cac36f468bd1cd31916c05b3642a346788c17a9bcc8f2324cb",
-    "third-party/sbom.json": "1229b260be826f5096c0ff915b4c31fb0c65f9bd57f304c918853a4552d3db5b",
+    "third-party/review.json": "fce90c4549d74f910513abac9dc994483b35681c80690e97d0210c8139fa27c1",
+    "third-party/sbom.json": "b57f19a140cb45dcc698c3f81e042842e93b7b81a57de0394bd70083ee39499f",
     "video-service/Dockerfile": "b43b9eb0a33eb45ba64315d6073c4a857bf50eb7f46b31b0893703634bf93165",
     "video-service/README.md": "cc5ea59f497eae9c1d0c6cd53e41851366e14b6062f428532112a18b349aacf4",
     "video-service/cmd/server/main.go": "4303ce43fe6e18728819c052c57c9078fca1c351b3e81e00f92e596f305e2fe8",
@@ -647,6 +647,6 @@
     "video-service/internal/subscriber/subscriber_test.go": "d1b8c54ef2d268470cf44805e1f6f2897140ff4869516d36962fe476193f2da6"
   },
   "verification": "Publication only; independent installation acceptance remains pending.",
-  "source_pipeline": "287002",
-  "corresponding_source_sha256": "67ad7660f0f874a353aeea2184029737f0803a777276f5912f1e9d03293ae4d2"
+  "source_pipeline": "287048",
+  "corresponding_source_sha256": "43949b5feeab586d87e1816f79898405ed0d06137165188bcbfff41645aa593f"
 }

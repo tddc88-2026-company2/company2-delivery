@@ -1,29 +1,29 @@
 {
-  "source_commit": "c4291c41fcbadb9fbb4c133cbfe5e99306e6366b",
+  "source_commit": "30b40cc671bc13a483555fb3e1da2c84a1d6d556",
   "images": {
     "part1": {
-      "source": "gitlab.liu.se:5000/tddc88-2026/company2/delivery/part1:c4291c41fcbadb9fbb4c133cbfe5e99306e6366b-287002",
-      "digest": "sha256:bcc2d2f0e3174b02ddb1fe7d8b1a62addb37b5debbd6243577363409f5af0efb"
+      "source": "gitlab.liu.se:5000/tddc88-2026/company2/delivery/part1:30b40cc671bc13a483555fb3e1da2c84a1d6d556-287048",
+      "digest": "sha256:330c9e8913edc518dafb4386a52ef61790be59de0c858fd5af6776a1c8d0bf73"
     },
     "part2": {
-      "source": "gitlab.liu.se:5000/tddc88-2026/company2/delivery/part2:c4291c41fcbadb9fbb4c133cbfe5e99306e6366b-287002",
-      "digest": "sha256:4d75e0328ce6850bc571ca808f0a40ea6273d40537005a08180f02a52bf5ec6a"
+      "source": "gitlab.liu.se:5000/tddc88-2026/company2/delivery/part2:30b40cc671bc13a483555fb3e1da2c84a1d6d556-287048",
+      "digest": "sha256:cdee6568e7b8f7f9fd8e056034efd000588deaac4b4a2aef61b9a2c68656c0bf"
     },
     "part3": {
-      "source": "gitlab.liu.se:5000/tddc88-2026/company2/delivery/part3:c4291c41fcbadb9fbb4c133cbfe5e99306e6366b-287002",
-      "digest": "sha256:650be72e1c0aa204df9f3f8f7bf9178685609f857433a5b89413c75fec68d264"
+      "source": "gitlab.liu.se:5000/tddc88-2026/company2/delivery/part3:30b40cc671bc13a483555fb3e1da2c84a1d6d556-287048",
+      "digest": "sha256:1766d60b50bbf05998ff14cb094740b1836882c724af8c73fcec992ebcb6d52f"
     },
     "frontend": {
-      "source": "gitlab.liu.se:5000/tddc88-2026/company2/delivery/frontend:c4291c41fcbadb9fbb4c133cbfe5e99306e6366b-287002",
-      "digest": "sha256:f07bfb50220732488f92d37fd3c51282609fb8602d71a3f06566633282fd83f6"
+      "source": "gitlab.liu.se:5000/tddc88-2026/company2/delivery/frontend:30b40cc671bc13a483555fb3e1da2c84a1d6d556-287048",
+      "digest": "sha256:09ec86c4ef9a9cd3c06922dfb84d49ef71686113ca6a2bded72aabf13595b63b"
     },
     "ingestion": {
-      "source": "gitlab.liu.se:5000/tddc88-2026/company2/delivery/ingestion:c4291c41fcbadb9fbb4c133cbfe5e99306e6366b-287002",
-      "digest": "sha256:3e3f2348431d9486504d063df9566999e4f1b738ed0f20136e0c25e47af937ce"
+      "source": "gitlab.liu.se:5000/tddc88-2026/company2/delivery/ingestion:30b40cc671bc13a483555fb3e1da2c84a1d6d556-287048",
+      "digest": "sha256:977b9420776c2bf406107b31034314ddf035b82e90e8e0de3fc4cd5b49dd9388"
     },
     "video-service": {
-      "source": "gitlab.liu.se:5000/tddc88-2026/company2/delivery/video-service:c4291c41fcbadb9fbb4c133cbfe5e99306e6366b-287002",
-      "digest": "sha256:7bc5aca63960bd94e4c5337764e339dbfe2e9c213062b5db2c584c3d6dd2881b"
+      "source": "gitlab.liu.se:5000/tddc88-2026/company2/delivery/video-service:30b40cc671bc13a483555fb3e1da2c84a1d6d556-287048",
+      "digest": "sha256:8d38c5016d7622efc6b80a46f545f9a78f50048234a0a08f11a5252ef435b57d"
     }
   },
   "scope_key": "859e7a478ed4c6da5b948ae8979b17c2e34000d225af676e3a4398c070728212",
@@ -31,7 +31,7 @@
   "status": "reviewed",
   "scope": "Customer application images. Database and native/vendor coverage require separate review.",
   "files_sha256": {
-    "sbom.json": "1229b260be826f5096c0ff915b4c31fb0c65f9bd57f304c918853a4552d3db5b",
+    "sbom.json": "b57f19a140cb45dcc698c3f81e042842e93b7b81a57de0394bd70083ee39499f",
     "notices.tar.gz": "6d1f5ad423e572f543d79184c89654389acd292a86e75fdba1379ec8d3acea4d"
   }
 }

@@ -68,9 +68,6 @@ environment where you want to run it.
   Linux or macOS in an Ubuntu VM that setup creates for you.
   [Managed VM setup](scripts/CUSTOMER_INSTALL.md#use-a-virtual-machine)
 
-For a private release, have a
-[registry pull credential](scripts/CUSTOMER_INSTALL.md#registry-access) ready.
-
 See the [release notes](RELEASE_NOTES.md) for supported configurations and the
 [third-party notices](THIRD_PARTY_NOTICES.md) for redistribution information.
 The project-owned application code is licensed under [MIT](LICENSE).

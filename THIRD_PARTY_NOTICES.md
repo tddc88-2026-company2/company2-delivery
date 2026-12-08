@@ -32,7 +32,7 @@ Run `sha256sum -c corresponding-source.tar.gz.sha256` in the download directory.
 The bundle's `index.json` maps each audited application image digest, package
 and version to its source files.
 
-Private rehearsals may contain pending review items. Public publication requires
+Public publication requires
 recorded component and scope reviews. Automation collects evidence and flags
 new, changed or unresolved components. Human reviewers decide legal compatibility. The notice archive may include
 copyright manifests referring to additional material; retain the required texts

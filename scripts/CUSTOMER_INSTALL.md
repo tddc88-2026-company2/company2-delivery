@@ -4,8 +4,8 @@ Run setup from the [verified, extracted release](../README.md#download-and-verif
 Install Python 3.11+ before running setup. Setup can install missing tools
 for your chosen destination. To build images during setup, prepare a running
 Docker engine with Buildx first.
-Published images are the default. If setup asks for registry credentials, enter
-your [read-only pull credential](#registry-access) before confirming.
+Published images are the default. They are public, so setup needs no registry
+credential.
 For automated installs, see [noninteractive setup](#noninteractive-setup).
 If a setup step fails, see [retry setup](#retry-setup).
 
@@ -217,10 +217,9 @@ lists additional expectations for events, features, and baselines.
 
 ### Registry access
 
-For private images, obtain a read-only credential for the application registry
-shown in `release-inventory.json`. Interactive setup prompts for the registry
-username and token when the release images are private. Input for the token is
-hidden. For automation, provide `--registry-auth PATH` pointing to private Docker authentication JSON with an inline `auth` entry for
+Published release images are public and pull without a credential. Only if
+your application images are in a private registry, provide `--registry-auth PATH`
+pointing to private Docker authentication JSON with an inline `auth` entry for
 each application registry. The entry's value is Base64 for `username:token`
 under `{"auths":{"REGISTRY":{"auth":"ENCODED_VALUE"}}}`. Keep the file private
 and use a dedicated pull-only credential. Setup scopes the entries to the
@@ -242,7 +241,7 @@ imports it in the guest. Kubernetes still pulls database images from upstream.
 Add `--non-interactive` and supply the destination-specific answers.
 Dedicated-host setup requires your `--host`, `--certificate-file` and
 `--key-file`. Managed VM setup needs no endpoint options. Use the options above
-for private images and local bundles. Noninteractive apt installs and local K3s
+for local bundles and private registries. Noninteractive apt installs and local K3s
 operations require sudo authorization before you invoke setup.
 Run `python3 scripts/customer_install.py --help` for options.
 
@@ -390,7 +389,8 @@ python3 scripts/customer_vm.py repair --vm-dir "$HOME/.cache/company2-vm/analyti
 
 **If application rollout times out after `VM prerequisites ready`** and the
 workloads are progressing slowly under emulation, retry with longer
-deployment waits. For an image pull error, check [registry access](#registry-access)
+deployment waits. For an image pull error, check that the VM can reach the
+registry, and see [registry access](#registry-access) for private registries,
 before retrying.
 
 ```sh
@@ -417,7 +417,7 @@ python3 scripts/customer_vm.py delete --vm-dir "$HOME/.cache/company2-vm/analyti
 ```
 
 Stopping the VM releases its SSH and HTTPS ports. Deleting it removes the disk,
-including Kubernetes and both databases, and the saved setup and registry
+including Kubernetes and both databases, and the saved setup and any registry
 credentials for that VM. On macOS, run delete as the user who installed the VM.
 It removes the current VM certificate and its trust setting from your login
 keychain. Approve the macOS prompt if it appears. If keychain cleanup fails,

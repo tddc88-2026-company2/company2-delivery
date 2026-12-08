@@ -58,8 +58,8 @@ this exact release before changing the following pending status:
 - Browser/API results and persistence after restart: pending.
 - Supported live camera and independently witnessed acceptance: pending.
 - Automated application-image SBOMs, collected notices and review status:
-  see `third-party/review.json`. Pending reviews are permitted only in private
-  rehearsals; a package scan does not establish complete license compliance.
+  see `third-party/review.json`. A package scan does not establish complete
+  license compliance.
 
 Publication alone does not mark any of these checks complete. Record versions,
 commands, outcomes and redacted evidence references here before final delivery.
