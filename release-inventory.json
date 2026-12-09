@@ -1,5 +1,5 @@
 {
-  "version": "v1.0.0-rc.287530.885897",
+  "version": "v1.0.0",
   "source_commit": "f01ba555d0b7925813cde6f361c72e4cf78f30a2",
   "platform": "linux/amd64",
   "images": {
@@ -607,7 +607,7 @@
     "scripts/CUSTOMER_INSTALL.md": "a074ce1c03c57c6597614d37ced329f363caafb6ab9203e0a5558b02be652037",
     "scripts/course_influx_reader.py": "a73964c13959e913c6fe757a43a3cab8ee10dce7c013312ed2b34aeb0d291349",
     "scripts/customer-build-recipes.txt": "4a8fc658e80f5aa450ef777a1e0b28eb9513e5586c94272e788d51bc4023fb05",
-    "scripts/customer-config.example.json": "5555302d3eb6bbbeef2bd3ee47aa1bbe7cbc39781690715c74c1146b51252b4b",
+    "scripts/customer-config.example.json": "4069286866b58be3237ad25f808e8b266a2d3f213f57ac726e804e8b397a6b09",
     "scripts/customer-nginx.conf": "7540e7e992db154879dabdf58fc4c5a8e0ea3d17540d0a244b605df75c162181",
     "scripts/customer_build.py": "4af5bb175334badf6b2b446579d62d1cbb12b0b872c7d0eef38b24dac48d1c22",
     "scripts/customer_cameras.py": "c60a42e34434ac9f1abf3dc8bef24304b8416158a06e0000d07da93379f7db72",
@@ -650,5 +650,6 @@
   },
   "verification": "Publication only; independent installation acceptance remains pending.",
   "source_pipeline": "287530",
-  "corresponding_source_sha256": "e8a539adacaeb6d76684cd2ad6f966d5695c7f8efa391930019dea9d5696562e"
+  "corresponding_source_sha256": "e8a539adacaeb6d76684cd2ad6f966d5695c7f8efa391930019dea9d5696562e",
+  "promoted_from": "v1.0.0-rc.287530.885897"
 }
