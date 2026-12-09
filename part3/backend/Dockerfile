@@ -5,8 +5,25 @@ FROM python:3.11-slim@sha256:7032841967d07aa3353905945dc186901c89b6b319c61425f44
 
 WORKDIR /app
 
-# Install ffmpeg for video transmuxing (H.264 Annex B to fMP4)
-RUN apt-get update && apt-get install -y --no-install-recommends ffmpeg \
+# Install ffmpeg for video transmuxing (H.264 Annex B to fMP4). The Debian
+# packages come from a fixed snapshot so a rebuild installs the reviewed
+# versions. Change the date only together with the license review.
+ARG DEBIAN_SNAPSHOT=20261208T120000Z
+RUN printf '%s\n' \
+        'Types: deb' \
+        "URIs: http://snapshot.debian.org/archive/debian/${DEBIAN_SNAPSHOT}" \
+        'Suites: trixie trixie-updates' \
+        'Components: main' \
+        'Signed-By: /usr/share/keyrings/debian-archive-keyring.gpg' \
+        '' \
+        'Types: deb' \
+        "URIs: http://snapshot.debian.org/archive/debian-security/${DEBIAN_SNAPSHOT}" \
+        'Suites: trixie-security' \
+        'Components: main' \
+        'Signed-By: /usr/share/keyrings/debian-archive-keyring.gpg' \
+        > /etc/apt/sources.list.d/debian.sources \
+    && apt-get -o Acquire::Check-Valid-Until=false update \
+    && apt-get install -y --no-install-recommends ffmpeg \
     && rm -rf /var/lib/apt/lists/*
 
 COPY requirements.txt requirements.lock ./

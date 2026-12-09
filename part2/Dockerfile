@@ -1,4 +1,7 @@
-FROM golang:1.27-alpine AS builder
+# Pinned to Go 1.27.4, the reviewed stdlib version. A floating tag lets a
+# rebuild pick up a new Go release, which blocks the license gate. Change
+# it only together with the license review.
+FROM golang:1.27.4-alpine@sha256:70bd7ddea8b6cbe5d6943cde279d6b67feb10cc924fb9100d1d8757c1575b280 AS builder
 
 WORKDIR /app
 
