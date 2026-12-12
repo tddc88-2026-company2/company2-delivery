@@ -7,7 +7,7 @@
   },
   "namespace": "analytics-system",
   "release": {
-    "tag": "v1.0.1-rc.290270.893569",
+    "tag": "v1.0.1",
     "commit": "7db7e434afa625f25c9f03c56210281c20a7fdfe"
   },
   "images": {
