@@ -1,68 +1,67 @@
-# Camera Analytics customer releases
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="part3/frontend/img/logo-dark.svg">
+    <img src="part3/frontend/img/logo-light.svg" alt="Anomalytics" width="420">
+  </picture>
+</p>
 
-This repository contains published source snapshots and Kubernetes deployment
-instructions. Each version identifies its original application commit and exact
-prebuilt image digests in `release-inventory.json`. Releases also include image
-SBOMs, collected third-party notices and their review status under `third-party/`.
+# Anomalytics: Camera Analytics
 
-## Download and verify the release
+Anomalytics learns what is normal for each camera and shows you what is not.
+It reads the metadata a network camera already produces (objects, their
+positions and movement, and the camera's own health), builds a baseline per
+camera, zone and time of day, and flags behaviour that departs from it. Each
+anomaly comes with a short video clip, so you can see what happened.
 
-1. Open this repository’s **Releases** page and select the release
-   you want to install.
-2. Open a terminal in an empty download folder. Before running this block,
-   replace `vX.Y.Z` with the full tag shown on the release page, including any
-   `-rc` suffix.
+## What you get
 
-   ```sh
-   TAG='vX.Y.Z'
-   ARCHIVE="company2-delivery-${TAG}.tar.gz"
-   ```
+- **Anomaly dashboard.** Browse anomalies by camera and day, watch the clip,
+  and save the ones worth keeping.
+- **Baselines and statistics.** See what each camera has learned as normal,
+  and how activity changes over the day.
+- **Event log.** Every detected event, by camera and time.
+- **Camera health.** Snapshots and status for each connected camera.
+- **Camera-free demo.** A synthetic replay checks a new installation end to
+  end without a camera.
 
-3. Download the archive and its checksum into that folder.
+## How it works
 
-   Run this command to download both files, then continue to step 4. No
-   GitHub account is needed.
+```mermaid
+flowchart LR
+    C["Camera<br/>metadata + video"] --> I["ingestion"]
+    I --> P1["Part 1<br/>observations"]
+    P1 --> P2["Part 2<br/>baselines and anomalies"]
+    P1 --> V["video-service<br/>rolling clip buffer"]
+    P2 --> B["Part 3 API"]
+    V --> B
+    B --> F["Dashboard"]
+```
 
-   ```sh
-   BASE="https://github.com/tddc88-2026-company2/company2-delivery/releases/download/$TAG"
-   curl -fLO "$BASE/$ARCHIVE" -fLO "$BASE/$ARCHIVE.sha256"
-   ```
+| Service | Role |
+|---|---|
+| [ingestion](ingestion/README.md) | Reads camera metadata and video, or replays the synthetic demo |
+| [Part 1](part1/README.md) | Turns metadata into observations and events |
+| [Part 2](part2/README.md) | Learns baselines and detects anomalies |
+| [video-service](video-service/README.md) | Keeps recent video and cuts MP4 clips of anomalies |
+| [Part 3 API](part3/backend/README.md) and [dashboard](part3/frontend/README.md) | Serve the web interface over HTTPS |
 
-4. Verify and extract the archive using **one** of these blocks. Extraction only
-   runs after the checksum passes. If it fails, download both assets again.
+Everything runs on a single Kubernetes (K3s) node: a dedicated Ubuntu host, or
+a managed VM on a Linux or macOS workstation.
 
-   Ubuntu/Linux:
+## Get started
 
-   ```sh
-   sha256sum -c "$ARCHIVE.sha256" &&
-     tar -xzf "$ARCHIVE" &&
-     cd "company2-delivery-${TAG}"
-   ```
+1. Pick a release on the **Releases** page.
+2. Follow the [runbook](RUNBOOK.md) to download, verify and install it.
 
-   macOS:
+## Every release is traceable
 
-   ```sh
-   shasum -a 256 -c "$ARCHIVE.sha256" &&
-     tar -xzf "$ARCHIVE" &&
-     cd "company2-delivery-${TAG}"
-   ```
+Each release is a source snapshot with prebuilt images. `release-inventory.json`
+records the original commit and the exact image digests. `third-party/` holds
+the image SBOMs, collected notices and their review status. See the
+[release notes](RELEASE_NOTES.md) for supported configurations and known limits,
+and the [build guide](BUILD.md) to build the images yourself.
 
-## Install
+## License
 
-If you plan to use your own images, follow the [build guide](BUILD.md#build-and-install-your-own-images)
-to prepare Docker and Buildx or create an image bundle
-that matches the Linux architecture of your deployment.
-
-Camera Analytics supports two installation paths. Follow the guide for the
-environment where you want to run it.
-
-- **Dedicated Ubuntu host.** Run Camera Analytics on an Ubuntu server where
-  setup installs K3s. Clients reach the dashboard over HTTPS on your network.
-  [Dedicated Ubuntu host setup](scripts/CUSTOMER_INSTALL.md#install-on-a-dedicated-ubuntu-host)
-- **Local workstation with a managed VM.** Evaluate Camera Analytics on
-  Linux or macOS in an Ubuntu VM that setup creates for you.
-  [Managed VM setup](scripts/CUSTOMER_INSTALL.md#use-a-virtual-machine)
-
-See the [release notes](RELEASE_NOTES.md) for supported configurations and the
+The project-owned application code is licensed under [MIT](LICENSE). See the
 [third-party notices](THIRD_PARTY_NOTICES.md) for redistribution information.
-The project-owned application code is licensed under [MIT](LICENSE).
